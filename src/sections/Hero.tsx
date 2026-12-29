@@ -23,69 +23,93 @@ export function Hero() {
       <div aria-hidden className="noise pointer-events-none absolute inset-0" />
 
       <Container className="relative">
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <motion.a
-            href="#pricing"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease }}
-            className="depth relative inline-flex h-8 items-center gap-2 rounded-full bg-surface ps-2 pe-3 text-[13px] text-muted shadow-[0_8px_20px_-16px_rgb(22_5_72/0.5)] transition-colors hover:text-accent"
-          >
-            <Sparkles className="size-3.5 text-accent-2" />
-            {hero.badge}
-            <ArrowLeft className="size-3.5" />
-          </motion.a>
-
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-3">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease }}
-            className="mt-6"
+            className="flex justify-center md:col-span-1"
           >
-            <Heading
-              className="text-balance font-extrabold leading-[1.4] sm:leading-[1.35]"
-              style={{ fontSize: `clamp(${Math.round(style.headingSize * 0.6)}px, 6.2vw, ${style.headingSize}px)` }}
+            <img
+              src="/pandai-logo-big.png"
+              alt="پندای"
+              className="h-auto w-full max-w-[260px] drop-shadow-[0_20px_40px_rgb(22_5_72/0.25)]"
+              loading="lazy"
+              width={260}
+            />
+          </motion.div>
+
+          <div className="md:col-span-2 text-right">
+            <motion.a
+              href="#pricing"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease }}
+              className="depth relative inline-flex h-8 items-center gap-2 rounded-full bg-surface ps-2 pe-3 text-[13px] text-muted shadow-[0_8px_20px_-16px_rgb(22_5_72/0.5)] transition-colors hover:text-accent"
             >
-              {line1}
-              <br className="hidden sm:block" />{' '}
-              {line2.split(hero.highlight)[0]}
-              <span className="text-gradient">{hero.highlight}</span>
-              {line2.split(hero.highlight)[1]}
-            </Heading>
-          </motion.div>
+              <Sparkles className="size-3.5 text-accent-2" />
+              {hero.badge}
+              <ArrowLeft className="size-3.5" />
+            </motion.a>
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease }}
-            className="mt-6 max-w-2xl text-pretty leading-[2] text-muted"
-            style={{ fontSize: `clamp(14px, 2.6vw, ${style.bodySize}px)` }}
-          >
-            {hero.description}
-          </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1, ease }}
+              className="mt-6"
+            >
+              <Heading
+                className="text-balance font-extrabold leading-[1.4] sm:leading-[1.35]"
+                style={{ fontSize: `clamp(${Math.round(style.headingSize * 0.6)}px, 6.2vw, ${style.headingSize}px)` }}
+              >
+                {line1}
+                <br className="hidden sm:block" />{' '}
+                {line2.split(hero.highlight)[0]}
+                <span className="inline-flex items-center align-middle">
+                  <img
+                    src="/pandai-logo-bold.svg"
+                    alt={hero.highlight}
+                    className="mx-1 inline-block h-[0.85em] w-auto"
+                  />
+                  <span className="sr-only">{hero.highlight}</span>
+                </span>
+                {line2.split(hero.highlight)[1]}
+              </Heading>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease }}
-            className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row"
-          >
-            <Button size="lg" href={hero.primary.href} className="w-full sm:w-auto">
-              {hero.primary.label}
-              <ArrowLeft />
-            </Button>
-            <Button size="lg" variant="secondary" href={hero.secondary.href} className="w-full sm:w-auto">
-              {hero.secondary.label}
-            </Button>
-          </motion.div>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="mt-4 text-[13px] text-faint"
-          >
-            {hero.footnote}
-          </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2, ease }}
+              className="mt-6 max-w-2xl text-pretty leading-[2] text-muted ms-auto"
+              style={{ fontSize: `clamp(14px, 2.6vw, ${style.bodySize}px)` }}
+            >
+              {hero.description}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3, ease }}
+              className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:justify-end"
+            >
+              <Button size="lg" href={hero.primary.href} className="w-full sm:w-auto">
+                {hero.primary.label}
+                <ArrowLeft />
+              </Button>
+              <Button size="lg" variant="secondary" href={hero.secondary.href} className="w-full sm:w-auto">
+                {hero.secondary.label}
+              </Button>
+            </motion.div>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+              className="mt-4 text-[13px] text-faint"
+            >
+              {hero.footnote}
+            </motion.p>
+          </div>
         </div>
 
         <motion.div

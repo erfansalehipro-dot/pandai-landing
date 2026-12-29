@@ -118,6 +118,8 @@
   padding: 7px 10px; font-size: 11.7px; color: #171325; text-align: start;
 }
 .lp-home .db-row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-home .db-children { padding-inline-start: 16px; display: flex; flex-direction: column; gap: 2px; }
+.lp-home .db-row .db-caret { width: 14px; height: 14px; flex-shrink: 0; }
 
 /* ---------- پنل اصلی سفید ---------- */
 .lp-home .db-main {

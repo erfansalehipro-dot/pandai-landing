@@ -171,11 +171,11 @@ export const defaultContent: Content = {
       greetingLine2: 'چطور می تونم کمکت کنم؟',
       greetingSub: 'هر چی میخوای رو تایپ کن یا از ابزار های زیر انتخاب کن.',
       creditBadge: '۷۴ کردیت',
-      planBadge: 'پلاس شوید!',
+      planBadge: 'دعوت دوستان',
       composerText: 'برای تدریس این مبحث یه فعالیت گروهی',
       classLabel: 'بدون در نظر گرفتن کلاس',
       disclaimer: 'پندای یک هوش مصنوعی است و ممکن است اشتباه کند؛ پاسخ‌ها را چک کنید | عرفان صالحی',
-      recentChats: ['کی تو رو ساخته؟', 'سلام خوش اومدی عزیز ...'],
+      recentChats: ['آزمون علوم دوم', 'امتحان آزمون عربی هشتم'],
       tools: [
         { label: 'آزمون ساز', icon: '/icons/papers-text.svg' },
         { label: 'طرح درس روزانه', icon: '/icons/clipboard-list-check.svg' },

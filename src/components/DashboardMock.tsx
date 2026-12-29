@@ -48,6 +48,17 @@ export function DashboardMock() {
 
           <div className="db-sidelist">
             <div className="db-section-label">کلاس ها</div>
+            <div className="db-row" aria-hidden>
+              <img className="db-icon" src="/icons/folder.svg" alt="" />
+              <span className="grow">ده هشتاد و یک بهشتی</span>
+              <img className="db-caret" src="/icons/angle-down-small.svg" alt="" aria-hidden />
+            </div>
+            <div className="db-children">
+              <span className="db-row">
+                <img className="db-icon" src="/icons/comments-dots.svg" alt="" />
+                <span className="grow">جزوه منطق دهم</span>
+              </span>
+            </div>
             <div className="db-section-label">اخیرا</div>
             {mock.recentChats.filter(Boolean).map((chat) => (
               <span key={chat} className="db-row">
@@ -69,7 +80,7 @@ export function DashboardMock() {
           <div className="db-home-top">
             <span className="db-creditbadge">{mock.creditBadge}</span>
             <span className="db-planbadge">
-              <img src="/icons/sparkle.svg" alt="" aria-hidden />
+              <img src="/icons/users-group.svg" alt="" aria-hidden />
               {mock.planBadge}
             </span>
           </div>
