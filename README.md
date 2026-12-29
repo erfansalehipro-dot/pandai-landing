@@ -91,6 +91,8 @@ bunx wrangler kv namespace create CONTENT_KV
 3. Port: `3000`.
 4. Base directory: `/`.
 5. در بخش Storage، یک volume به مسیر `/app/.wrangler` وصل کنید تا محتوای ذخیره‌شده در KV محلی (ادمین) پس از ریستارت باقی بماند.
-6. متغیرهای محیطی اختیاری: `ADMIN_PASSWORD` (پیش‌فرض `pandai-admin`)، `ADMIN_COOKIE_SECURE` (برای HTTPS بگذارید `true`).
+6. متغیرهای محیطی: `ADMIN_PASSWORD` (پیش‌فرض `pandai-admin` اگر تنظیم نشود)، `ADMIN_COOKIE_SECURE` (برای HTTPS بگذارید `true`).
+   - پس از تغییر هر متغیر، **Redeploy** بزنید (کانتینر باید `.dev.vars` را از متغیرهای محیطی بازسازی کند).
+   - اگر رمز پیش‌فرض همچنان کار می‌کند، مطمئن شوید `ADMIN_PASSWORD` در Coolify با نام دقیق (حروف بزرگ) تعریف شده و Redeploy انجام شده است.
 
 Build از میرور لیارا برای تصویر پایه و پکیج‌ها استفاده می‌کند و در صورت نبود پکیج در میرور، به registry رسمی npm fallback می‌کند.

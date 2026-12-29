@@ -37,5 +37,8 @@ ENV PORT=3000
 EXPOSE 3000
 
 # Bind to 0.0.0.0 so Coolify's proxy can reach the container.
-# Use the locally installed wrangler (node script); no network needed at runtime.
-CMD ["sh", "-c", "node /app/node_modules/.bin/wrangler dev --ip 0.0.0.0 --port ${PORT:-3000}"]
+# Generate .dev.vars from Coolify environment variables first. wrangler dev reads
+# .dev.vars and overrides any baked-in vars in wrangler.jsonc, so the Coolify
+# ADMIN_PASSWORD (and ADMIN_COOKIE_SECURE) always win. Fallback in code keeps
+# 'pandai-admin' when the env var is missing/short.
+CMD ["sh", "-c", "printf 'ADMIN_PASSWORD=%s\nADMIN_COOKIE_SECURE=%s\n' \"${ADMIN_PASSWORD:-}\" \"${ADMIN_COOKIE_SECURE:-}\" > /app/.dev.vars && node /app/node_modules/.bin/wrangler dev --ip 0.0.0.0 --port ${PORT:-3000}"]
