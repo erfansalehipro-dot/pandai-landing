@@ -2,7 +2,6 @@ import { ArrowLeft } from 'lucide-react'
 import type { ElementType } from 'react'
 
 import { Aurora } from '../components/Aurora'
-import { Button } from '../components/Button'
 import { Container } from '../components/Container'
 import { Reveal } from '../components/Reveal'
 import { useContent } from '../lib/content'
@@ -32,10 +31,13 @@ export function Cta() {
                 {cta.description}
               </p>
               <div className="mt-8 flex justify-center">
-                <Button size="lg" href={cta.href} className="bg-white text-accent hover:bg-surface-2">
+                <a
+                  href={cta.href}
+                  className="inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap rounded-control-lg bg-white px-6 text-[15px] font-medium text-accent transition-[background-color,color,transform,box-shadow] duration-200 hover:bg-surface-2 active:scale-[0.985]"
+                >
                   {cta.button}
-                  <ArrowLeft />
-                </Button>
+                  <ArrowLeft className="size-4 shrink-0" />
+                </a>
               </div>
               <p className="mt-5 text-[12.5px] text-white/60">{cta.note}</p>
             </div>

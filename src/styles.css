@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Prevent dragging/downloading of images and icons via right-click/drag. */
+img, svg {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* وزیرمتن واقعی — همان فونت رابط محصول پندای */
 @font-face {
   font-family: Vazirmatn;
