@@ -8,7 +8,7 @@ export function LogoCloud() {
   const style = content.display.sections.logos
   const doubled = [...items, ...items]
   return (
-    <section aria-label="ابزارها و پایه‌های پندای" className="py-12">
+    <section aria-label="ابزارها و پایه‌های پندای" className="py-8 sm:py-12">
       <Container>
         <Reveal>
           <p className="text-center text-faint" style={{ fontSize: `clamp(12px, 2vw, ${style.headingSize}px)` }}>
@@ -16,7 +16,7 @@ export function LogoCloud() {
           </p>
         </Reveal>
         <div className="relative mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]">
-          <ul className="flex w-max animate-marquee items-center gap-10 pe-10 hover:[animation-play-state:paused]">
+          <ul className="flex w-max animate-marquee items-center gap-6 pe-6 hover:[animation-play-state:paused] sm:gap-10 sm:pe-10">
             {doubled.map((item, i) => (
               <li
                 key={`${item.label}-${i}`}

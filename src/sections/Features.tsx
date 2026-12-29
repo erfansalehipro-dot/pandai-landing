@@ -19,7 +19,7 @@ export function Features() {
   const content = useContent()
   const { features, display } = content
   return (
-    <section id="features" className="scroll-mt-24 py-24 sm:py-32">
+    <section id="features" className="scroll-mt-24 py-16 sm:py-24 md:py-32">
       <Container>
         <SectionHeading
           eyebrow={features.eyebrow}
@@ -27,7 +27,7 @@ export function Features() {
           description={features.description}
           style={display.sections.features}
         />
-        <div className="mt-14 grid auto-rows-[320px] grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="mt-8 grid auto-rows-[260px] grid-cols-1 gap-4 sm:auto-rows-[300px] md:auto-rows-[320px] md:grid-cols-3">
           {features.items.map((item, i) => {
             const Visual = visuals[item.key]
             return (
@@ -40,7 +40,7 @@ export function Features() {
                       <Visual />
                     ) : null}
                   </div>
-                  <div className="relative h-[100px] border-t border-line px-6 pt-4">
+                  <div className="relative h-[92px] border-t border-line px-4 pt-3 sm:h-[100px] sm:px-6 sm:pt-4">
                     <h3 className="text-[16px] font-bold">{item.title}</h3>
                     <p className="mt-1 line-clamp-2 text-[13.5px] leading-[1.8] text-muted">{item.description}</p>
                   </div>
@@ -56,7 +56,7 @@ export function Features() {
 
 function ChatVisual() {
   return (
-    <div className="absolute inset-0 p-6 pb-0">
+    <div className="absolute inset-0 p-4 pb-0 sm:p-6">
       <div className="depth relative flex h-[calc(100%+2px)] flex-col gap-2.5 overflow-hidden rounded-t-[16px] bg-surface p-5">
         <div className="flex items-center gap-2">
           <span className="inline-flex h-6 items-center rounded-full bg-surface-2 px-2.5 text-[10px] text-accent">
@@ -94,7 +94,7 @@ const tools = [
 
 function ToolsVisual() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center p-6">
+    <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6">
       <ul className="flex w-full max-w-[250px] flex-col gap-1.5">
         {tools.map((tool, i) => (
           <motion.li
@@ -123,7 +123,7 @@ const classFields = [
 
 function ClassVisual() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center p-6">
+    <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6">
       <dl className="depth relative w-full max-w-[240px] divide-y divide-line rounded-[14px] bg-surface px-4 py-1 text-[12px]">
         {classFields.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-3 py-2.5">
@@ -145,7 +145,7 @@ const files = [
 
 function SourceVisual() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center p-6">
+    <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6">
       <div className="grid w-full max-w-[520px] grid-cols-2 gap-3">
         {files.map((file, i) => (
           <div

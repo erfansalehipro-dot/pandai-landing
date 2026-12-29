@@ -12,7 +12,7 @@ export function Faq() {
   const { faq, display } = useContent()
   const [open, setOpen] = useState<number | null>(0)
   return (
-    <section id="faq" className="scroll-mt-24 border-t border-line py-24 sm:py-32">
+    <section id="faq" className="scroll-mt-24 border-t border-line py-16 sm:py-24 md:py-32">
       <Container className="max-w-[760px]">
         <SectionHeading title={faq.title} style={display.sections.faq} />
         <Reveal className="mt-12">
@@ -25,7 +25,7 @@ export function Faq() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="flex w-full items-center justify-between gap-6 px-6 py-5 text-start"
+                    className="flex w-full items-center justify-between gap-4 px-4 py-4 text-start sm:gap-6 sm:px-6 sm:py-5"
                   >
                     <span className="text-[15.5px] font-medium leading-[1.8]">{item.q}</span>
                     <span
@@ -48,7 +48,7 @@ export function Faq() {
                         className="overflow-hidden"
                       >
                         <p
-                          className="px-6 pb-6 leading-[2] text-muted"
+                          className="px-4 pb-5 leading-[2] text-muted sm:px-6 sm:pb-6"
                           style={{ fontSize: `clamp(13.5px, 2.4vw, ${display.sections.faq.bodySize}px)` }}
                         >
                           {item.a}

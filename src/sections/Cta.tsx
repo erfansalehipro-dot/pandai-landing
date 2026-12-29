@@ -11,16 +11,16 @@ export function Cta() {
   const style = display.sections.cta
   const Heading = style.headingLevel as ElementType
   return (
-    <section id="cta" className="scroll-mt-24 py-12">
+    <section id="cta" className="scroll-mt-24 py-8 sm:py-12">
       <Container>
         <Reveal>
-          <div className="depth relative overflow-hidden rounded-[32px] bg-accent px-6 py-20 text-center shadow-glow sm:px-12 sm:py-28 [--depth-edge:rgb(255_255_255/0.12)]">
+          <div className="depth relative overflow-hidden rounded-[24px] bg-accent px-5 py-12 text-center shadow-glow sm:rounded-[32px] sm:px-12 sm:py-20 md:py-28 [--depth-edge:rgb(255_255_255/0.12)]">
             <Aurora intensity={1.2} />
             <div aria-hidden className="noise pointer-events-none absolute inset-0" />
             <div className="relative mx-auto max-w-xl">
               <Heading
                 className="text-balance font-extrabold leading-[1.45] text-white"
-                style={{ fontSize: `clamp(${Math.round(style.headingSize * 0.64)}px, 5.4vw, ${style.headingSize}px)` }}
+                style={{ fontSize: `clamp(${Math.round(style.headingSize * 0.55)}px, 5.4vw, ${style.headingSize}px)` }}
               >
                 {cta.title}
               </Heading>
@@ -33,7 +33,7 @@ export function Cta() {
               <div className="mt-8 flex justify-center">
                 <a
                   href={cta.href}
-                  className="inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap rounded-control-lg bg-white px-6 text-[15px] font-medium text-accent transition-[background-color,color,transform,box-shadow] duration-200 hover:bg-surface-2 active:scale-[0.985]"
+                  className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-control-lg bg-white px-5 text-[14px] font-medium text-accent transition-[background-color,color,transform,box-shadow] duration-200 hover:bg-surface-2 active:scale-[0.985] sm:h-13 sm:px-6 sm:text-[15px]"
                 >
                   {cta.button}
                   <ArrowLeft className="size-4 shrink-0" />

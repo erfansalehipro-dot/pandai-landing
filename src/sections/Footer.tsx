@@ -5,9 +5,9 @@ import { useContent } from '../lib/content'
 export function Footer() {
   const { footer } = useContent()
   return (
-    <footer className="border-t border-line pt-16 pb-10">
+    <footer className="border-t border-line pt-12 pb-8 sm:pt-16 sm:pb-10">
       <Container>
-        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="grid gap-8 sm:gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-muted">{footer.blurb}</p>

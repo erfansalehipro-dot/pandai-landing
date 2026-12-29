@@ -65,7 +65,7 @@ export function Nav() {
           aria-label={open ? 'بستن منو' : 'باز کردن منو'}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="grid size-9 place-items-center rounded-[12px] text-fg transition-colors hover:bg-accent/5 md:hidden"
+          className="grid size-11 place-items-center rounded-[12px] text-fg transition-colors hover:bg-accent/5 md:hidden"
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>

@@ -21,13 +21,13 @@ export function Hero() {
   const lastWord = prefixParts.pop() ?? ''
   const prefixRest = prefixParts.join(' ')
   return (
-    <section className="relative overflow-visible pt-20 pb-6 sm:pt-28">
+    <section className="relative overflow-visible pt-14 pb-4 sm:pt-20 sm:pb-6 md:pt-28">
       <Aurora />
       <div aria-hidden className="grid-lines absolute inset-x-0 top-0 h-[720px]" />
       <div aria-hidden className="noise pointer-events-none absolute inset-0" />
 
       <Container className="relative">
-        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-center gap-4 md:gap-8 md:grid-cols-3">
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0, y: [0, -18, 0] }}
@@ -40,8 +40,7 @@ export function Hero() {
               width={567}
               height={567}
               decoding="async"
-              style={{ transform: 'translateX(17px)' }}
-              className="h-auto w-[567px] max-w-none drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
+              className="h-auto w-[260px] max-w-none drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)] sm:w-[380px] md:w-[567px] md:translate-x-[17px]"
               loading="lazy"
             />
           </motion.div>
@@ -66,8 +65,8 @@ export function Hero() {
               className="mt-6"
             >
               <Heading
-                className="text-balance font-extrabold leading-[1.4] sm:leading-[1.35]"
-                style={{ fontSize: `clamp(${Math.round(style.headingSize * 0.6)}px, 6.2vw, ${style.headingSize}px)` }}
+                className="text-balance font-extrabold leading-[1.35] sm:leading-[1.35]"
+                style={{ fontSize: `clamp(${Math.round(style.headingSize * 0.5)}px, 6.2vw, ${style.headingSize}px)` }}
               >
                 {line1}{' '}
                 {prefixRest}{' '}
@@ -124,11 +123,11 @@ export function Hero() {
           animate={{ opacity: 1, y: 0, rotateX: 0 }}
           transition={{ duration: 1.1, delay: 0.35, ease }}
           style={{ transformPerspective: 1400 }}
-          className="relative mx-auto mt-8 max-w-[1040px] sm:mt-10"
+          className="relative mx-auto mt-6 max-w-[1040px] sm:mt-8 md:mt-10"
         >
           <div
             aria-hidden
-            className="absolute -inset-x-10 -top-10 bottom-0 -z-10 rounded-[40px] bg-[radial-gradient(60%_50%_at_50%_0%,rgb(124_92_214/0.22),transparent)] blur-2xl"
+            className="absolute -inset-x-4 -top-10 bottom-0 -z-10 rounded-[40px] bg-[radial-gradient(60%_50%_at_50%_0%,rgb(124_92_214/0.22),transparent)] blur-2xl sm:-inset-x-10"
           />
           {hero.media.src ? (
             <img

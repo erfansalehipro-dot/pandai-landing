@@ -13,10 +13,10 @@ export function Showcase() {
   const [active, setActive] = useState(showcase.tabs[0]?.key ?? 'chat')
   const activeTab = showcase.tabs.find((tab) => tab.key === active) ?? showcase.tabs[0]
   return (
-    <section id="showcase" className="scroll-mt-24 border-t border-line py-24 sm:py-32">
+    <section id="showcase" className="scroll-mt-24 border-t border-line py-16 sm:py-24 md:py-32">
       <Container>
         <SectionHeading eyebrow={showcase.eyebrow} title={showcase.title} style={display.sections.showcase} align="left" />
-        <div className="mt-12 grid gap-8 lg:grid-cols-[320px_1fr] lg:gap-12">
+        <div className="mt-8 grid gap-6 lg:mt-12 lg:gap-8 lg:grid-cols-[320px_1fr] lg:gap-12">
           <Reveal>
             <ul className="flex flex-col gap-1">
               {showcase.tabs.map((tab) => {
@@ -28,7 +28,7 @@ export function Showcase() {
                       onClick={() => setActive(tab.key)}
                       aria-pressed={isActive}
                       className={cx(
-                        'relative w-full rounded-card-sm px-5 py-4 text-start transition-colors',
+                        'relative w-full rounded-card-sm px-4 py-3 text-start transition-colors sm:px-5 sm:py-4',
                         isActive ? 'depth bg-surface' : 'hover:bg-surface-2/60',
                       )}
                     >

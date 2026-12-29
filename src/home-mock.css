@@ -243,24 +243,23 @@
 
 /* نمای کوچک‌تر: مثل نسخه موبایل محصول */
 @media (max-width: 720px) {
-  .lp-home { border-radius: 20px; padding: 8px; }
-  .lp-home .db-shell { height: 480px; }
+  .lp-home { border-radius: 16px; padding: 6px; }
+  .lp-home .db-shell { height: 420px; }
   .lp-home .db-sidebar { display: none; }
-  .lp-home .db-home-top { top: 14px; left: 14px; }
-  .lp-home .db-empty { padding: 46px 14px 14px; }
-  .lp-home .db-empty-intro { gap: 16px; margin-bottom: 16px; }
-  .lp-home .db-greet-row { gap: 12px; }
-  .lp-home .db-hexwrap { width: 72px; height: 78px; }
-  .lp-home .db-greet { font-size: clamp(17px, 5.4vw, 24px); line-height: 1.7; }
-  .lp-home .db-greet-sub { font-size: 11px; }
-  .lp-home .db-toolchips { gap: 8px; max-width: 100%; }
-  .lp-home .db-toolchip-btn { padding: 9px 13px; font-size: 10.5px; gap: 6px; }
-  .lp-home .db-toolchip-btn img { width: 17px; height: 17px; }
-  .lp-home .db-composer { border-radius: 20px; padding: 6px; }
-  .lp-home .db-composer-inputwrap { border-radius: 14px; }
-  .lp-home .db-composer-inputwrap p { font-size: 11.5px; min-height: 28px; }
-  .lp-home .db-send { width: 38px; height: 38px; border-radius: 12px; }
-  .lp-home .db-classpill .db-classpill-box { font-size: 10px; padding: 6px 10px 6px 24px; }
-  .lp-home .db-disclaimer { font-size: 9px; margin-top: 16px; }
   .lp-home .db-home-top { display: none; }
+  .lp-home .db-empty { padding: 36px 12px 12px; }
+  .lp-home .db-empty-intro { gap: 12px; margin-bottom: 12px; }
+  .lp-home .db-greet-row { gap: 10px; }
+  .lp-home .db-hexwrap { width: 60px; height: 66px; }
+  .lp-home .db-greet { font-size: clamp(16px, 5vw, 20px); line-height: 1.6; }
+  .lp-home .db-greet-sub { font-size: 10.5px; }
+  .lp-home .db-toolchips { gap: 6px; max-width: 100%; }
+  .lp-home .db-toolchip-btn { padding: 7px 11px; font-size: 10px; gap: 5px; }
+  .lp-home .db-toolchip-btn img { width: 15px; height: 15px; }
+  .lp-home .db-composer { border-radius: 16px; padding: 5px; }
+  .lp-home .db-composer-inputwrap { border-radius: 12px; }
+  .lp-home .db-composer-inputwrap p { font-size: 10.5px; min-height: 24px; }
+  .lp-home .db-send { width: 34px; height: 34px; border-radius: 10px; }
+  .lp-home .db-classpill .db-classpill-box { font-size: 9.5px; padding: 5px 8px 5px 20px; }
+  .lp-home .db-disclaimer { font-size: 8.5px; margin-top: 12px; }
 }

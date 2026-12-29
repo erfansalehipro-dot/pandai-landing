@@ -12,7 +12,7 @@ export function Pricing() {
   const content = useContent()
   const { pricing, display, appUrl } = content
   return (
-    <section id="pricing" className="scroll-mt-24 border-t border-line py-24 sm:py-32">
+    <section id="pricing" className="scroll-mt-24 border-t border-line py-16 sm:py-24 md:py-32">
       <Container>
         <SectionHeading
           eyebrow={pricing.eyebrow}
@@ -21,7 +21,7 @@ export function Pricing() {
           style={display.sections.pricing}
         />
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
           {pricing.tiers.map((tier, i) => {
             const isFree = (tier.monthly ?? 0) === 0
             const months = tier.months ?? 0
@@ -30,7 +30,7 @@ export function Pricing() {
               <Reveal key={`${tier.name}-${i}`} delay={i * 0.08} className="h-full">
                 <article
                   className={cx(
-                    'depth relative flex h-full flex-col rounded-card bg-surface p-7',
+                    'depth relative flex h-full flex-col rounded-card bg-surface p-5 sm:p-7',
                     tier.popular
                       ? 'shadow-[0_34px_70px_-38px_rgb(22_5_72/0.55)] [--depth-edge:#cbbfee]'
                       : 'shadow-glow',
@@ -61,10 +61,10 @@ export function Pricing() {
                   <p className="mt-1 min-h-[46px] text-[14px] leading-[1.85] text-muted">{tier.description}</p>
                   <div className="mt-6 flex min-h-[52px] flex-wrap items-baseline gap-x-1.5 gap-y-1">
                     {isFree ? (
-                      <span className="text-[38px] font-extrabold leading-none">{pricing.freeLabel}</span>
+                      <span className="text-[32px] font-extrabold leading-none sm:text-[38px]">{pricing.freeLabel}</span>
                     ) : (
                       <>
-                        <span className="text-[38px] font-extrabold leading-none tabular-nums">{faNumber(tier.monthly ?? 0)}</span>
+                        <span className="text-[32px] font-extrabold leading-none tabular-nums sm:text-[38px]">{faNumber(tier.monthly ?? 0)}</span>
                         <span className="text-[13px] text-muted">{pricing.currency}</span>
                       </>
                     )}

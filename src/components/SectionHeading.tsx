@@ -28,7 +28,7 @@ export function SectionHeading({
       {eyebrow && <p className="mb-3 text-[13px] font-medium text-accent-2">{eyebrow}</p>}
       <Tag
         className="text-balance font-bold leading-[1.45] sm:leading-[1.4]"
-        style={size ? { fontSize: `clamp(${Math.round(size * 0.66)}px, 5.2vw, ${size}px)` } : undefined}
+        style={size ? { fontSize: `clamp(${Math.round(size * 0.55)}px, 5.2vw, ${size}px)` } : undefined}
       >
         {title}
       </Tag>
