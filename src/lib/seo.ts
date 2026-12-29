@@ -48,26 +48,15 @@ export function buildJsonLd(c: Content, origin = ''): Record<string, unknown> {
 
   const offers = c.pricing.tiers
     .filter((tier) => tier.monthly > 0)
-    .flatMap((tier) => [
-      {
-        '@type': 'Offer',
-        name: `${tier.name} — ماهانه`,
-        price: rial(tier.monthly),
-        priceCurrency: 'IRR',
-        category: 'subscription',
-        url: c.appUrl,
-        description: tier.description,
-      },
-      {
-        '@type': 'Offer',
-        name: `${tier.name} — سالانه`,
-        price: rial(tier.yearly),
-        priceCurrency: 'IRR',
-        category: 'subscription',
-        url: c.appUrl,
-        description: tier.description,
-      },
-    ])
+    .map((tier) => ({
+      '@type': 'Offer',
+      name: tier.months && tier.months > 1 ? `${tier.name} (${tier.months} ماه)` : tier.name,
+      price: rial(tier.monthly),
+      priceCurrency: 'IRR',
+      category: 'subscription',
+      url: c.appUrl,
+      description: tier.description,
+    }))
 
   const app = {
     '@type': 'SoftwareApplication',
@@ -224,7 +213,7 @@ export function buildLlmsTxt(c: Content, origin = ''): string {
   lines.push('')
   lines.push('## پلن‌ها و قیمت‌ها (تومان)')
   for (const tier of c.pricing.tiers) {
-    const price = tier.monthly === 0 ? 'رایگان' : `${tier.monthly.toLocaleString('fa-IR')} تومان در ماه / ${tier.yearly.toLocaleString('fa-IR')} تومان در سال`
+    const price = tier.monthly === 0 ? 'رایگان' : `${tier.monthly.toLocaleString('fa-IR')} تومان${tier.months && tier.months > 1 ? ` برای ${tier.months} ماه` : ' در ماه'}`
     lines.push(`- **${tier.name}:** ${price}. ${tier.features.join('، ')}`)
   }
   lines.push('')

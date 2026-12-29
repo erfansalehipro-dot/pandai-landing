@@ -16,8 +16,12 @@ export function Hero() {
   const style = display.sections.hero
   const [line1, line2] = hero.title
   const Heading = style.headingLevel as ElementType
+  const prefix = line2.split(hero.highlight)[0]
+  const prefixParts = prefix.trimEnd().split(' ')
+  const lastWord = prefixParts.pop() ?? ''
+  const prefixRest = prefixParts.join(' ')
   return (
-    <section className="relative overflow-hidden pt-36 pb-10 sm:pt-44">
+    <section className="relative overflow-visible pt-36 pb-24 sm:pt-44">
       <Aurora />
       <div aria-hidden className="grid-lines absolute inset-x-0 top-0 h-[720px]" />
       <div aria-hidden className="noise pointer-events-none absolute inset-0" />
@@ -26,16 +30,15 @@ export function Hero() {
         <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-3">
           <motion.div
             initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease }}
+            animate={{ opacity: 1, x: 0, y: [0, -18, 0] }}
+            transition={{ duration: 0.8, delay: 0.1, ease, y: { duration: 4, repeat: Infinity, ease: 'easeInOut' } }}
             className="flex justify-center md:col-span-1"
           >
             <img
               src="/pandai-logo-big.png"
               alt="پندای"
-              className="h-auto w-full max-w-[260px] drop-shadow-[0_20px_40px_rgb(22_5_72/0.25)]"
+              className="h-auto w-full max-w-[420px] drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
               loading="lazy"
-              width={260}
             />
           </motion.div>
 
@@ -62,14 +65,14 @@ export function Hero() {
                 className="text-balance font-extrabold leading-[1.4] sm:leading-[1.35]"
                 style={{ fontSize: `clamp(${Math.round(style.headingSize * 0.6)}px, 6.2vw, ${style.headingSize}px)` }}
               >
-                {line1}
-                <br className="hidden sm:block" />{' '}
-                {line2.split(hero.highlight)[0]}
-                <span className="inline-flex items-center align-middle">
+                {line1}{' '}
+                {prefixRest}{' '}
+                <span className="inline-flex items-center align-middle whitespace-nowrap">
+                  {lastWord}{' '}
                   <img
                     src="/pandai-logo-bold.svg"
                     alt={hero.highlight}
-                    className="mx-1 inline-block h-[0.85em] w-auto"
+                    className="inline-block h-[1.2em] w-auto"
                   />
                   <span className="sr-only">{hero.highlight}</span>
                 </span>
