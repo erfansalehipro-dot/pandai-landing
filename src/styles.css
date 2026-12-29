@@ -191,3 +191,24 @@ img, svg {
   background-clip: text;
   color: transparent;
 }
+
+/* Flowing gradient stroke for the featured pricing card. */
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.pricing-featured {
+  border: 3px solid transparent;
+  background-image:
+    linear-gradient(var(--color-surface), var(--color-surface)),
+    conic-gradient(from var(--border-angle), #160548, #6b4bd6, #b49bea, #7c5cd6, #160548);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  animation: pricing-border-flow 7s linear infinite;
+}
+
+@keyframes pricing-border-flow {
+  to { --border-angle: 360deg; }
+}

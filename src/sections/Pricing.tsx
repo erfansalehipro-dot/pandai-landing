@@ -36,23 +36,20 @@ export function Pricing() {
           style={display.sections.pricing}
         />
 
-        <div ref={scrollRef} className="mt-6 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:overflow-visible sm:snap-none sm:px-0 lg:grid-cols-4">
+        <div ref={scrollRef} className="mt-6 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 pt-3 sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:overflow-visible sm:snap-none sm:px-0 lg:grid-cols-4">
           {pricing.tiers.map((tier, i) => {
             const isFree = (tier.monthly ?? 0) === 0
             const months = tier.months ?? 0
             const monthlyEq = months > 0 ? Math.ceil((tier.monthly ?? 0) / months) : 0
             return (
               <Reveal key={`${tier.name}-${i}`} delay={i * 0.08} className="h-full w-[78vw] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink">
-                <div ref={(el) => { cardRefs.current[i] = el }} className={cx('relative h-full', tier.popular && 'pricing-featured animate-float')}>
-                  {tier.popular && (
-                    <div aria-hidden className="pointer-events-none absolute -inset-[3px] rounded-[25px] bg-[conic-gradient(from_0deg,#160548,#6b4bd6,#b49bea,#7c5cd6,#160548)] animate-[spin_7s_linear_infinite]" />
-                  )}
+                <div ref={(el) => { cardRefs.current[i] = el }} className={cx('relative h-full', tier.popular && 'animate-float')}>
                   <article
                     className={cx(
-                      'depth relative flex h-full flex-col rounded-card bg-surface p-4 sm:p-7',
+                      'depth relative flex h-full flex-col rounded-card p-4 sm:p-7',
                       tier.popular
-                        ? 'shadow-[0_34px_70px_-38px_rgb(107_75_214/0.55)] [--depth-edge:#b49bea]'
-                        : 'shadow-glow',
+                        ? 'pricing-featured shadow-[0_34px_70px_-38px_rgb(107_75_214/0.55)] [--depth-edge:#b49bea]'
+                        : 'bg-surface shadow-glow',
                     )}
                   >
                   <div className="flex items-start justify-between gap-2">
