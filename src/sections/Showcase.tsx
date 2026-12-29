@@ -16,7 +16,59 @@ export function Showcase() {
     <section id="showcase" className="scroll-mt-24 border-t border-line py-16 sm:py-24 md:py-32">
       <Container>
         <SectionHeading eyebrow={showcase.eyebrow} title={showcase.title} style={display.sections.showcase} align="left" />
-        <div className="mt-8 grid gap-6 lg:mt-12 lg:gap-8 lg:grid-cols-[320px_1fr] lg:gap-12">
+
+        {/* Mobile: segmented control (2x2) + preview card + description */}
+        <div className="mt-6 lg:hidden">
+          <div className="grid grid-cols-2 gap-2">
+            {showcase.tabs.map((tab) => {
+              const isActive = tab.key === active
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActive(tab.key)}
+                  aria-pressed={isActive}
+                  className={cx(
+                    'rounded-xl px-3 py-2.5 text-[13px] font-bold transition-colors',
+                    isActive ? 'bg-accent text-white shadow-[0_8px_20px_-12px_rgb(22_5_72/0.5)]' : 'bg-surface-2 text-muted hover:bg-surface-2/80',
+                  )}
+                >
+                  {tab.title}
+                </button>
+              )
+            })}
+          </div>
+          <div className="depth relative overflow-hidden rounded-card bg-surface shadow-glow">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="bg-[#faf8fe] p-4"
+              >
+                {activeTab?.image ? (
+                  <img src={activeTab.image} alt={activeTab.imageAlt} className="size-full rounded-[14px] object-cover" loading="lazy" />
+                ) : active === 'chat' ? (
+                  <ChatPanel />
+                ) : active === 'tools' ? (
+                  <ToolsPanel />
+                ) : active === 'exam' ? (
+                  <ExamPanel />
+                ) : (
+                  <RefinePanel />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          {activeTab?.description && (
+            <p className="mt-3 text-[13px] leading-[1.8] text-muted">{activeTab.description}</p>
+          )}
+        </div>
+
+        {/* Desktop: tabs list + preview */}
+        <div className="mt-8 hidden gap-8 lg:grid lg:grid-cols-[320px_1fr] lg:gap-12">
           <Reveal>
             <ul className="flex flex-col gap-1">
               {showcase.tabs.map((tab) => {
