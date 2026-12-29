@@ -21,7 +21,7 @@ export function Hero() {
   const lastWord = prefixParts.pop() ?? ''
   const prefixRest = prefixParts.join(' ')
   return (
-    <section className="relative overflow-visible pt-36 pb-24 sm:pt-44">
+    <section className="relative overflow-visible pt-20 pb-6 sm:pt-28">
       <Aurora />
       <div aria-hidden className="grid-lines absolute inset-x-0 top-0 h-[720px]" />
       <div aria-hidden className="noise pointer-events-none absolute inset-0" />
@@ -124,7 +124,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0, rotateX: 0 }}
           transition={{ duration: 1.1, delay: 0.35, ease }}
           style={{ transformPerspective: 1400 }}
-          className="relative mx-auto mt-16 max-w-[1040px] sm:mt-20"
+          className="relative mx-auto mt-8 max-w-[1040px] sm:mt-10"
         >
           <div
             aria-hidden
