@@ -40,7 +40,7 @@ export function Hero() {
               width={567}
               height={567}
               decoding="async"
-              style={{ transform: 'translateX(117px)' }}
+              style={{ transform: 'translateX(17px)' }}
               className="h-auto w-[567px] max-w-none drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
               loading="lazy"
             />
