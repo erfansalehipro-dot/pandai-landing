@@ -37,7 +37,7 @@ export function Hero() {
             <img
               src="/pandai-logo-big.png"
               alt="پندای"
-              className="h-auto w-[630px] max-w-none drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
+              className="h-auto w-[567px] max-w-none -translate-x-[30px] drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
               loading="lazy"
             />
           </motion.div>
