@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 
 import { Button } from '../components/Button'
 import { Container } from '../components/Container'
@@ -11,6 +12,20 @@ import { faNumber } from '../lib/fa'
 export function Pricing() {
   const content = useContent()
   const { pricing, display, appUrl } = content
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([])
+  useEffect(() => {
+    const idx = pricing.tiers.findIndex((t) => t.popular)
+    if (idx < 0) return
+    const container = scrollRef.current
+    const card = cardRefs.current[idx]
+    if (!container || !card) return
+    if (container.scrollWidth <= container.clientWidth) return
+    requestAnimationFrame(() => {
+      const left = card.getBoundingClientRect().left - container.getBoundingClientRect().left + container.scrollLeft
+      container.scrollTo({ left, behavior: 'auto' })
+    })
+  }, [pricing.tiers])
   return (
     <section id="pricing" className="scroll-mt-24 border-t border-line py-16 sm:py-24 md:py-32">
       <Container>
@@ -21,19 +36,16 @@ export function Pricing() {
           style={display.sections.pricing}
         />
 
-        <div className="mt-6 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:overflow-visible sm:snap-none sm:px-0 lg:grid-cols-4">
-          {[...pricing.tiers].sort((a, b) => Number(!!b.popular) - Number(!!a.popular)).map((tier, i) => {
+        <div ref={scrollRef} className="mt-6 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:overflow-visible sm:snap-none sm:px-0 lg:grid-cols-4">
+          {pricing.tiers.map((tier, i) => {
             const isFree = (tier.monthly ?? 0) === 0
             const months = tier.months ?? 0
             const monthlyEq = months > 0 ? Math.ceil((tier.monthly ?? 0) / months) : 0
             return (
               <Reveal key={`${tier.name}-${i}`} delay={i * 0.08} className="h-full w-[78vw] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink">
-                <div className={cx('relative h-full', tier.popular && 'pricing-featured animate-float')}>
+                <div ref={(el) => { cardRefs.current[i] = el }} className={cx('relative h-full', tier.popular && 'pricing-featured animate-float')}>
                   {tier.popular && (
-                    <>
-                      <div aria-hidden className="pointer-events-none absolute -inset-[2px] rounded-[24px] bg-[conic-gradient(from_0deg,#160548,#6b4bd6,#b49bea,#7c5cd6,#160548)] animate-[spin_7s_linear_infinite]" />
-                      <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-[32px] bg-[conic-gradient(from_0deg,#160548,#6b4bd6,#b49bea,#7c5cd6,#160548)] opacity-40 blur-2xl animate-[spin_7s_linear_infinite] -z-10" />
-                    </>
+                    <div aria-hidden className="pointer-events-none absolute -inset-[3px] rounded-[25px] bg-[conic-gradient(from_0deg,#160548,#6b4bd6,#b49bea,#7c5cd6,#160548)] animate-[spin_7s_linear_infinite]" />
                   )}
                   <article
                     className={cx(
