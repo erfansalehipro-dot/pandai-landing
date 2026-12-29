@@ -38,7 +38,7 @@ export function Showcase() {
               )
             })}
           </div>
-          <div className="depth relative overflow-hidden rounded-card bg-surface shadow-glow">
+          <div className="depth relative mt-6 overflow-hidden rounded-card bg-surface shadow-glow">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active}

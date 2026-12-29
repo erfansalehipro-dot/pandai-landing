@@ -22,20 +22,27 @@ export function Pricing() {
         />
 
         <div className="mt-6 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:overflow-visible sm:snap-none sm:px-0 lg:grid-cols-4">
-          {pricing.tiers.map((tier, i) => {
+          {[...pricing.tiers].sort((a, b) => Number(!!b.popular) - Number(!!a.popular)).map((tier, i) => {
             const isFree = (tier.monthly ?? 0) === 0
             const months = tier.months ?? 0
             const monthlyEq = months > 0 ? Math.ceil((tier.monthly ?? 0) / months) : 0
             return (
               <Reveal key={`${tier.name}-${i}`} delay={i * 0.08} className="h-full w-[78vw] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink">
-                <article
-                  className={cx(
-                    'depth relative flex h-full flex-col rounded-card bg-surface p-4 sm:p-7',
-                    tier.popular
-                      ? 'shadow-[0_34px_70px_-38px_rgb(22_5_72/0.55)] [--depth-edge:#cbbfee]'
-                      : 'shadow-glow',
+                <div className={cx('relative h-full', tier.popular && 'pricing-featured animate-float')}>
+                  {tier.popular && (
+                    <>
+                      <div aria-hidden className="pointer-events-none absolute -inset-[2px] rounded-[24px] bg-[conic-gradient(from_0deg,#160548,#6b4bd6,#b49bea,#7c5cd6,#160548)] animate-[spin_7s_linear_infinite]" />
+                      <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-[32px] bg-[conic-gradient(from_0deg,#160548,#6b4bd6,#b49bea,#7c5cd6,#160548)] opacity-40 blur-2xl animate-[spin_7s_linear_infinite] -z-10" />
+                    </>
                   )}
-                >
+                  <article
+                    className={cx(
+                      'depth relative flex h-full flex-col rounded-card bg-surface p-4 sm:p-7',
+                      tier.popular
+                        ? 'shadow-[0_34px_70px_-38px_rgb(107_75_214/0.55)] [--depth-edge:#b49bea]'
+                        : 'shadow-glow',
+                    )}
+                  >
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-[16px] font-bold sm:text-[17px]">{tier.name}</h3>
                     <div className="flex flex-wrap justify-end gap-1.5">
@@ -92,6 +99,7 @@ export function Pricing() {
                     ))}
                   </ul>
                 </article>
+                </div>
               </Reveal>
             )
           })}
