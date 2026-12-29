@@ -1,0 +1,264 @@
+/*
+  بازسازی دقیق صفحه خانه محصول پندای (از frontend/app/globals.css پروژه اصلی).
+  همه قواعد زیر .lp-home محدود شده‌اند تا با استایل صفحه لندینگ تداخل نکنند.
+*/
+
+.lp-home {
+  position: relative;
+  background: #f5f3fb;
+  border-radius: 24px;
+  padding: 10px 10px 10px;
+  overflow: hidden;
+  box-shadow: 0 40px 90px -46px rgb(22 5 72 / 0.45);
+  text-align: start;
+  color: #171325;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+}
+
+.lp-home *,
+.lp-home *::before,
+.lp-home *::after { box-sizing: border-box; }
+
+/* نوار پنجره (شبیه قاب مرورگر در تصویر) */
+.lp-home-chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 8px 4px;
+  direction: ltr;
+}
+.lp-home-dots { display: inline-flex; gap: 7px; direction: ltr; }
+.lp-home-dots i { width: 12px; height: 12px; border-radius: 999px; display: block; }
+.lp-home-dots i:nth-child(1) { background: #ff5f57; }
+.lp-home-dots i:nth-child(2) { background: #febc2e; }
+.lp-home-dots i:nth-child(3) { background: #28c840; }
+.lp-home-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  direction: rtl;
+  font-size: 11px;
+  color: #6f6982;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lp-home-menu { display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; }
+.lp-home-menu i { display: block; width: 3.5px; height: 3.5px; border-radius: 999px; background: #6f6982; }
+
+/* شل اپلیکیشن */
+.lp-home .db-shell {
+  display: flex;
+  height: 620px;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+}
+
+/* ---------- سایدبار (سمت راست در RTL) ---------- */
+.lp-home .db-sidebar {
+  width: 228px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 4px 0;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+}
+.lp-home .db-sidebrand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px 8px;
+  flex-shrink: 0;
+}
+.lp-home .db-sidebrand .db-wordmark-img { height: 42px; width: auto; display: block; flex-shrink: 0; }
+.lp-home .db-sidebrand-toggle {
+  background: transparent; border: 0; border-radius: 10px; padding: 6px;
+  display: inline-flex; align-items: center; justify-content: center; color: #171325; cursor: default;
+}
+.lp-home .db-sidecard,
+.lp-home .db-sidelist,
+.lp-home .db-sidefoot {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px -24px rgb(22 5 72 / 0.35);
+}
+.lp-home .db-sidecard {
+  padding: 14px 12px;
+  display: flex; flex-direction: column; gap: 2px;
+  flex-shrink: 0;
+}
+.lp-home .db-sidelist {
+  padding: 10px 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.lp-home .db-sidefoot {
+  padding: 8px 12px;
+  display: flex; flex-direction: column; flex-shrink: 0;
+}
+.lp-home .db-nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: transparent; border: 0; border-radius: 10px;
+  padding: 9px 10px; font-size: 12.6px; color: #171325; text-align: start;
+}
+.lp-home .db-nav-item .db-icon,
+.lp-home .db-row .db-icon { width: 22px; height: 22px; flex-shrink: 0; }
+.lp-home .db-section-label { font-size: 10.8px; color: #6f6982; padding: 12px 10px 4px; }
+.lp-home .db-row {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: transparent; border: 0; border-radius: 10px;
+  padding: 7px 10px; font-size: 11.7px; color: #171325; text-align: start;
+}
+.lp-home .db-row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- پنل اصلی سفید ---------- */
+.lp-home .db-main {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 24px;
+}
+.lp-home .db-home-top {
+  position: absolute; top: 22px; left: 22px; z-index: 3;
+  display: flex; align-items: center; gap: 10px;
+  direction: ltr;
+}
+.lp-home .db-creditbadge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 38px; padding: 0 14px;
+  border: 1px solid #e7e2f2; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92); color: #475569;
+  font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 3px 12px rgb(15 23 42 / 0.05);
+}
+.lp-home .db-planbadge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #e7ddf8; color: #160548;
+  border: 0; border-radius: 999px;
+  padding: 9px 16px; min-height: 38px;
+  font-size: 11.7px; font-weight: 800; white-space: nowrap;
+}
+.lp-home .db-planbadge img { width: 16px; height: 16px; }
+
+/* ---------- حالت خالی / خوش‌آمد (موکاپ صفحه خانه) ---------- */
+.lp-home .db-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; padding: 24px; overflow: hidden;
+}
+.lp-home .db-home-group {
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; min-width: 0;
+}
+.lp-home .db-empty-intro {
+  display: flex; flex-direction: column; align-items: center; gap: 26px;
+  width: 100%; margin-bottom: 26px;
+}
+.lp-home .db-greet-row {
+  display: flex; align-items: center; gap: 30px; justify-content: center;
+}
+.lp-home .db-hexwrap { width: 195px; height: 210px; flex-shrink: 0; }
+.lp-home .db-hexwrap img.hex { width: 100%; height: 100%; display: block; object-fit: contain; }
+.lp-home .db-greet-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.lp-home .db-greet {
+  font-size: clamp(22px, 3.4vw, 36px); font-weight: 800; line-height: 1.85;
+  margin: 0; text-align: start; color: #171325;
+}
+.lp-home .db-greet-sub {
+  font-size: 13.5px; color: #565170; margin: 8px 0 0; text-align: start;
+}
+.lp-home .db-toolchips {
+  display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+  max-width: 640px; margin-top: 0;
+}
+.lp-home .db-toolchip-btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: #f7f4fd; border: 0; border-radius: 999px;
+  padding: 12px 20px; font-size: 12.5px; font-weight: 800; color: #334155;
+  font-family: inherit; white-space: nowrap;
+}
+.lp-home .db-toolchip-btn img { width: 20px; height: 20px; flex-shrink: 0; }
+
+/* ---------- کامپوزر چت ---------- */
+.lp-home .db-composer {
+  display: flex; flex-direction: column; gap: 8px;
+  width: 100%; max-width: 684px;
+  border-radius: 24px;
+  background: #f0eafb;
+  border: 1px solid #e2d7f6;
+  box-shadow: 0 8px 24px rgb(22 5 72 / 0.06);
+  padding: 8px;
+}
+.lp-home .db-composer-inputwrap {
+  background: #fff; border-radius: 16px; padding: 4px 6px;
+}
+.lp-home .db-composer-inputwrap p {
+  display: block; margin: 0;
+  line-height: 2; min-height: 33px;
+  padding: 3px 8px; width: 100%;
+  text-align: right; font-size: 13.5px; color: #6f6982;
+}
+.lp-home .db-composer-bottom { display: flex; align-items: center; gap: 8px; }
+.lp-home .db-composer-bottom .db-spacer { flex: 1; }
+.lp-home .db-send {
+  width: 42px; height: 42px; border-radius: 14px; border: 0; flex-shrink: 0;
+  background: #160548; display: inline-flex; align-items: center; justify-content: center;
+}
+.lp-home .db-send img { width: 20px; height: 20px; filter: brightness(0) invert(1); }
+.lp-home .db-classpill {
+  position: relative; flex-shrink: 0; display: inline-flex;
+}
+.lp-home .db-classpill .db-classpill-box {
+  appearance: none;
+  background: #f4f0fd; color: #160548;
+  border: 1px solid #d6cdec; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+  padding: 8px 12px 8px 28px; max-width: 190px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.lp-home .db-classpill .db-caret {
+  position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; display: inline-flex; width: 14px; height: 14px;
+}
+.lp-home .db-icon-btn {
+  background: transparent; border: 0; border-radius: 10px; padding: 6px;
+  display: inline-flex; align-items: center; justify-content: center; color: #171325;
+}
+.lp-home .db-icon-btn img { width: 20px; height: 20px; }
+.lp-home .db-disclaimer {
+  font-size: 10.5px; color: #6f6982; text-align: center; margin-top: 26px;
+  line-height: 1.9;
+}
+
+/* نمای کوچک‌تر: مثل نسخه موبایل محصول */
+@media (max-width: 720px) {
+  .lp-home { border-radius: 20px; padding: 8px; }
+  .lp-home .db-shell { height: 480px; }
+  .lp-home .db-sidebar { display: none; }
+  .lp-home .db-home-top { top: 14px; left: 14px; }
+  .lp-home .db-empty { padding: 46px 14px 14px; }
+  .lp-home .db-empty-intro { gap: 16px; margin-bottom: 16px; }
+  .lp-home .db-greet-row { gap: 12px; }
+  .lp-home .db-hexwrap { width: 72px; height: 78px; }
+  .lp-home .db-greet { font-size: clamp(17px, 5.4vw, 24px); line-height: 1.7; }
+  .lp-home .db-greet-sub { font-size: 11px; }
+  .lp-home .db-toolchips { gap: 8px; max-width: 100%; }
+  .lp-home .db-toolchip-btn { padding: 9px 13px; font-size: 10.5px; gap: 6px; }
+  .lp-home .db-toolchip-btn img { width: 17px; height: 17px; }
+  .lp-home .db-composer { border-radius: 20px; padding: 6px; }
+  .lp-home .db-composer-inputwrap { border-radius: 14px; }
+  .lp-home .db-composer-inputwrap p { font-size: 11.5px; min-height: 28px; }
+  .lp-home .db-send { width: 38px; height: 38px; border-radius: 12px; }
+  .lp-home .db-classpill .db-classpill-box { font-size: 10px; padding: 6px 10px 6px 24px; }
+  .lp-home .db-disclaimer { font-size: 9px; margin-top: 16px; }
+  .lp-home .db-home-top { display: none; }
+}
