@@ -35,9 +35,12 @@ export function Hero() {
             className="flex justify-center md:col-span-1"
           >
             <img
-              src="/pandai-logo-big.png"
+              src="/pandai-logo-big.webp"
               alt="پندای"
-              className="h-auto w-[567px] max-w-none -translate-x-[30px] drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
+              width={567}
+              height={567}
+              decoding="async"
+              className="h-auto w-[567px] max-w-none -translate-x-[110px] drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
               loading="lazy"
             />
           </motion.div>
