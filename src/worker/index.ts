@@ -282,6 +282,12 @@ app.get('/llms.txt', async (c) => {
   })
 })
 
+app.get('/verify-platform.txt', () =>
+  new Response('gymzunkykt', {
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' },
+  }),
+)
+
 // ---------- Static assets and SPA fallback ----------
 app.all('*', async (c) => {
   const url = new URL(c.req.url)
