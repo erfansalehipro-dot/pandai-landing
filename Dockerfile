@@ -1,0 +1,41 @@
+# syntax=docker/dockerfile:1
+# Pandai landing page — self-hosted via Coolify.
+# The Cloudflare Worker runs in local mode (wrangler dev) inside the container.
+
+# ---- Build stage ----
+FROM docker-mirror.liara.ir/oven/bun:1 AS build
+WORKDIR /app
+
+# Liara npm mirror (Iran). Fallback to official registry if a package is missing.
+ENV NPM_CONFIG_REGISTRY=https://package-mirror.liara.ir/repository/npm/
+ENV BUN_INSTALL_REGISTRY=https://package-mirror.liara.ir/repository/npm/
+
+COPY package.json bun.lock ./
+# Try Liara mirror first; fall back to official registry on failure.
+# --frozen-lockfile is NOT used: the lockfile is macOS-generated and would omit
+# the Linux workerd runtime optional dependency needed by wrangler dev.
+RUN (bun install) || \
+    (export NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ && \
+     export BUN_INSTALL_REGISTRY=https://registry.npmjs.org/ && \
+     bun install)
+
+COPY . .
+RUN bun run build
+
+# ---- Runtime stage ----
+# wrangler dev relies on Node's fetch/undici; Bun cannot forward requests, so use Node.
+FROM docker-mirror.liara.ir/library/node:22 AS runner
+WORKDIR /app
+
+# Keep wrangler/KV state on a mounted volume so admin content persists across restarts
+ENV WRANGLER_HOME=/app/.wrangler
+
+COPY --from=build /app /app
+
+# Coolify injects PORT; default 3000
+ENV PORT=3000
+EXPOSE 3000
+
+# Bind to 0.0.0.0 so Coolify's proxy can reach the container.
+# Use the locally installed wrangler (node script); no network needed at runtime.
+CMD ["sh", "-c", "node /app/node_modules/.bin/wrangler dev --ip 0.0.0.0 --port ${PORT:-3000}"]

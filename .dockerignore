@@ -1,0 +1,9 @@
+# Docker build context exclusions
+node_modules
+dist
+.wrangler
+.freebuff
+.cloud-attachments
+.git
+*.log
+.DS_Store

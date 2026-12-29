@@ -81,3 +81,16 @@ bunx wrangler kv namespace create CONTENT_KV
 
 `deploy.json` خروجی build را نشان می‌دهد. پس از `bun run build`، پروژه را با ابزار
 `sites_deploy` یا API مربوط به Sites از همین پوشه منتشر کنید.
+
+## انتشار با Coolify (سرور خودتان)
+
+پروژه با `Dockerfile` آماده است. در Coolify:
+
+1. منبع: مخزن GitHub (`erfansalehipro-dot/pandai-landing`).
+2. Build pack: **Dockerfile** (نه Railpack).
+3. Port: `3000`.
+4. Base directory: `/`.
+5. در بخش Storage، یک volume به مسیر `/app/.wrangler` وصل کنید تا محتوای ذخیره‌شده در KV محلی (ادمین) پس از ریستارت باقی بماند.
+6. متغیرهای محیطی اختیاری: `ADMIN_PASSWORD` (پیش‌فرض `pandai-admin`)، `ADMIN_COOKIE_SECURE` (برای HTTPS بگذارید `true`).
+
+Build از میرور لیارا برای تصویر پایه و پکیج‌ها استفاده می‌کند و در صورت نبود پکیج در میرور، به registry رسمی npm fallback می‌کند.
