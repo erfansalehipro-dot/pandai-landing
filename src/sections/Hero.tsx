@@ -37,7 +37,7 @@ export function Hero() {
             <img
               src="/pandai-logo-big.png"
               alt="پندای"
-              className="h-auto w-full max-w-[420px] drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
+              className="h-auto w-[630px] max-w-none drop-shadow-[0_30px_60px_rgb(22_5_72/0.3)]"
               loading="lazy"
             />
           </motion.div>
@@ -68,7 +68,7 @@ export function Hero() {
                 {line1}{' '}
                 {prefixRest}{' '}
                 <span className="inline-flex items-center align-middle whitespace-nowrap">
-                  {lastWord}{' '}
+                  {lastWord}{'\u00A0'}
                   <img
                     src="/pandai-logo-bold.svg"
                     alt={hero.highlight}
@@ -94,7 +94,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3, ease }}
-              className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:justify-end"
+              className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:justify-center"
             >
               <Button size="lg" href={hero.primary.href} className="w-full sm:w-auto">
                 {hero.primary.label}
