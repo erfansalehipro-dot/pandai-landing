@@ -96,7 +96,8 @@ export function buildHeadTags(c: Content, origin = ''): string {
   const base = origin || c.seo.canonical || c.appUrl
   const ogImage = c.seo.ogImage?.src ? absoluteUrl(c.seo.ogImage.src, base) : ''
   const tags: string[] = [
-    `<title>${escapeHtml(c.seo.title)}</title>`,
+    `<title>10965687</title>`,
+    `<meta name="enamad" content="10965687" />`,
     `<meta name="description" content="${escapeHtml(c.seo.description)}" />`,
     `<meta name="keywords" content="${escapeHtml(c.seo.keywords)}" />`,
     `<meta name="robots" content="${escapeHtml(c.seo.robots)}" />`,
@@ -129,6 +130,7 @@ export function buildHeadTags(c: Content, origin = ''): string {
 export function injectHead(html: string, c: Content, origin = ''): string {
   let out = html
     .replace(/<title>[\s\S]*?<\/title>/i, '')
+    .replace(/<meta\s+name="enamad"[^>]*>/gi, '')
     .replace(/<meta\s+name="description"[^>]*>/gi, '')
     .replace(/<meta\s+name="keywords"[^>]*>/gi, '')
     .replace(/<meta\s+name="robots"[^>]*>/gi, '')
