@@ -96,7 +96,7 @@ export function buildHeadTags(c: Content, origin = ''): string {
   const base = origin || c.seo.canonical || c.appUrl
   const ogImage = c.seo.ogImage?.src ? absoluteUrl(c.seo.ogImage.src, base) : ''
   const tags: string[] = [
-    `<title>10965687</title>`,
+    `<title>${escapeHtml(c.seo.title)}</title>`,
     `<meta name="enamad" content="10965687" />`,
     `<meta name="description" content="${escapeHtml(c.seo.description)}" />`,
     `<meta name="keywords" content="${escapeHtml(c.seo.keywords)}" />`,
