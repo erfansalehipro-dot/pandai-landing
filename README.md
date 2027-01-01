@@ -96,3 +96,28 @@ bunx wrangler kv namespace create CONTENT_KV
    - اگر رمز پیش‌فرض همچنان کار می‌کند، مطمئن شوید `ADMIN_PASSWORD` در Coolify با نام دقیق (حروف بزرگ) تعریف شده و Redeploy انجام شده است.
 
 Build از میرور لیارا برای تصویر پایه و پکیج‌ها استفاده می‌کند و در صورت نبود پکیج در میرور، به registry رسمی npm fallback می‌کند.
+
+### پیکربندی میرور داکر (سرور Coolify / Linux)
+
+در صورت محدودیت دسترسی به Docker Hub، روی هاست Docker (سرور Coolify) میرورها را به ترتیب آروان سپس لیارا تنظیم کنید:
+
+```sh
+sudo bash scripts/setup-docker-mirrors.sh
+```
+
+یا دستی:
+
+```sh
+sudo bash -c 'cat > /etc/docker/daemon.json <<EOF
+{
+  "registry-mirrors": [
+    "https://docker.arvancloud.ir",
+    "https://docker-mirror.liara.ir"
+  ]
+}
+EOF'
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
+
+پس از این تنظیم، Docker ابتدا آروان و سپس لیارا را امتحان می‌کند و به Docker Hub نمی‌رود. تصاویر در Dockerfile با نام استاندارد (`oven/bun:1`، `node:22`) نوشته شده‌اند و به میرور هاردکد نشده‌اند.
