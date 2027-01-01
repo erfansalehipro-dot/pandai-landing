@@ -15,7 +15,7 @@ export function Pricing() {
   const scrollRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   useEffect(() => {
-    const idx = pricing.tiers.findIndex((t) => t.popular)
+    const idx = pricing.tiers.findIndex((t) => t.is_featured)
     if (idx < 0) return
     const container = scrollRef.current
     const card = cardRefs.current[idx]
@@ -37,17 +37,17 @@ export function Pricing() {
         />
 
         <div ref={scrollRef} className="mt-6 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 pt-3 sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:overflow-visible sm:snap-none sm:px-0 lg:grid-cols-4">
-          {pricing.tiers.map((tier, i) => {
-            const isFree = (tier.monthly ?? 0) === 0
-            const months = tier.months ?? 0
-            const monthlyEq = months > 0 ? Math.ceil((tier.monthly ?? 0) / months) : 0
+          {pricing.tiers.filter((t) => t.enabled !== false).map((tier, i) => {
+            const isFree = tier.is_free === true || (tier.price_irr ?? 0) === 0
+            const months = tier.duration_months ?? 0
+            const monthlyEq = months > 0 ? Math.ceil((tier.price_irr ?? 0) / months) : 0
             return (
-              <Reveal key={`${tier.name}-${i}`} delay={i * 0.08} className="h-full w-[78vw] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink">
-                <div ref={(el) => { cardRefs.current[i] = el }} className={cx('relative h-full', tier.popular && 'animate-float')}>
+              <Reveal key={`${tier.slug || tier.name}-${i}`} delay={i * 0.08} className="h-full w-[78vw] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink">
+                <div ref={(el) => { cardRefs.current[i] = el }} className={cx('relative h-full', tier.is_featured && 'animate-float')}>
                   <article
                     className={cx(
                       'depth relative flex h-full flex-col rounded-card p-4 sm:p-7',
-                      tier.popular
+                      tier.is_featured
                         ? 'pricing-featured shadow-[0_34px_70px_-38px_rgb(107_75_214/0.55)] [--depth-edge:#b49bea]'
                         : 'bg-surface shadow-glow',
                     )}
@@ -55,19 +55,19 @@ export function Pricing() {
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-[16px] font-bold sm:text-[17px]">{tier.name}</h3>
                     <div className="flex flex-wrap justify-end gap-1.5">
-                      {tier.popular && (
+                      {tier.is_featured && (
                         <span className="rounded-[8px] bg-surface-2 px-2 py-1 text-[11px] font-medium text-accent">
                           {pricing.popularLabel}
                         </span>
                       )}
-                      {(tier.badge ?? '') && !tier.popular && (
+                      {(tier.badge_text ?? '') && !tier.is_featured && (
                         <span className="rounded-[8px] bg-surface-2 px-2 py-1 text-[11px] font-medium text-accent">
-                          {tier.badge}
+                          {tier.badge_text}
                         </span>
                       )}
-                      {(tier.discount ?? 0) > 0 && (
+                      {(tier.discount_percent ?? 0) > 0 && (
                         <span className="rounded-[8px] bg-accent px-2 py-1 text-[10px] font-medium text-white sm:text-[11px]">
-                          {faNumber(tier.discount ?? 0)}٪ تخفیف
+                          {faNumber(tier.discount_percent ?? 0)}٪ تخفیف
                         </span>
                       )}
                     </div>
@@ -84,7 +84,7 @@ export function Pricing() {
                       <span className="text-[28px] font-extrabold leading-none sm:text-[32px] md:text-[38px]">{pricing.freeLabel}</span>
                     ) : (
                       <>
-                        <span className="text-[28px] font-extrabold leading-none tabular-nums sm:text-[32px] md:text-[38px]">{faNumber(tier.monthly ?? 0)}</span>
+                        <span className="text-[28px] font-extrabold leading-none tabular-nums sm:text-[32px] md:text-[38px]">{faNumber(tier.price_irr ?? 0)}</span>
                         <span className="text-[12px] text-muted sm:text-[13px]">{pricing.currency}</span>
                       </>
                     )}
@@ -94,7 +94,7 @@ export function Pricing() {
                       برای {faNumber(months)} ماه · ماهانه {faNumber(monthlyEq)} {pricing.currency}
                     </p>
                   )}
-                  <Button variant={tier.popular ? 'primary' : 'secondary'} href={appUrl} className="mt-3 w-full sm:mt-4">
+                  <Button variant={tier.is_featured ? 'primary' : 'secondary'} href={appUrl} className="mt-3 w-full sm:mt-4">
                     {tier.cta}
                   </Button>
                   <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:mt-7 sm:gap-3 sm:pt-7">

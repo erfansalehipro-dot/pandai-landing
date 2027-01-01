@@ -3,7 +3,7 @@ import { bodyLimit } from 'hono/body-limit'
 
 import { defaultContent, type Content } from '../content'
 import { mergeContent } from '../lib/merge'
-import { buildLlmsTxt, buildRobotsTxt, buildSitemapXml, injectHead } from '../lib/seo'
+import { buildBodyContent, buildLlmsTxt, buildRobotsTxt, buildSitemapXml, injectHead } from '../lib/seo'
 
 // The Worker in front of the static site: serves the built landing page with
 // server-side SEO tags, the editable content API, the admin panel API and the
@@ -220,6 +220,153 @@ app.post('/api/admin/reset', smallBody, async (c) => {
   return c.json({ success: true, data: defaultContent })
 })
 
+const SNAPSHOT_KEY = 'landing:snapshots'
+const MAX_SNAPSHOTS = 10
+const MAX_BACKUP_BYTES = 2 * 1024 * 1024
+
+interface BackupSnapshot {
+  id: string
+  label: string
+  createdAt: string
+  content: Content
+}
+
+async function readSnapshots(env: Env): Promise<BackupSnapshot[]> {
+  const raw = await kvText(env, SNAPSHOT_KEY)
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as BackupSnapshot[]) : []
+  } catch {
+    return []
+  }
+}
+
+async function writeSnapshots(env: Env, snapshots: BackupSnapshot[]): Promise<void> {
+  const trimmed = snapshots.slice(-MAX_SNAPSHOTS)
+  await kvPutText(env, SNAPSHOT_KEY, JSON.stringify(trimmed))
+}
+
+function validateBackupContent(input: unknown): { ok: boolean; errors: string[]; content?: Content } {
+  const errors: string[] = []
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { ok: false, errors: ['بدنهٔ درخواست باید یک شیء JSON باشد.'] }
+  }
+  const raw = input as Record<string, unknown>
+  const candidate = (raw.content && typeof raw.content === 'object' && !Array.isArray(raw.content))
+    ? raw.content
+    : raw
+  if (candidate === raw && raw._meta) {
+    // allow _meta at top level
+  }
+  const meta = (candidate as Record<string, unknown>)._meta
+  if (meta && typeof meta === 'object' && !Array.isArray(meta)) {
+    const m = meta as Record<string, unknown>
+    if (m.schema_version && m.schema_version !== '1.0') {
+      errors.push('_meta.schema_version باید "1.0" باشد.')
+    }
+  }
+  // prototype pollution guard
+  for (const dangerous of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(candidate, dangerous)) errors.push(`کلید غیرمجاز: ${dangerous}`)
+  }
+  const merged = mergeContent(defaultContent, candidate)
+  // type checks for key fields
+  if (typeof merged.seo?.siteUrl !== 'string' || !/^https?:\/\//.test(merged.seo.siteUrl)) errors.push('seo.siteUrl باید یک نشانی https معتبر باشد.')
+  if (typeof merged.appUrl !== 'string' || !/^https?:\/\//.test(merged.appUrl)) errors.push('appUrl باید یک نشانی معتبر باشد.')
+  if (typeof merged.seo?.canonical !== 'string' || !/^https?:\/\//.test(merged.seo.canonical)) errors.push('seo.canonical باید یک نشانی https معتبر باشد.')
+  if (!Array.isArray(merged.pricing?.tiers)) errors.push('pricing.tiers باید آرایه باشد.')
+  else {
+    merged.pricing.tiers.forEach((tier, i) => {
+      if (typeof tier.slug !== 'string' || !tier.slug.trim()) errors.push(`plans[${i}].slug اجباری است.`)
+      if (typeof tier.name !== 'string' || !tier.name.trim()) errors.push(`plans[${i}].name اجباری است.`)
+      if (typeof tier.duration_months !== 'number' || tier.duration_months < 0) errors.push(`plans[${i}].duration_months باید عدد نامنفی باشد.`)
+      if (typeof tier.credits !== 'number' || tier.credits < 0) errors.push(`plans[${i}].credits باید عدد نامنفی باشد.`)
+      if (typeof tier.price_irr !== 'number' || tier.price_irr < 0) errors.push(`plans[${i}].price_irr باید عدد نامنفی باشد.`)
+      if (typeof tier.discount_percent !== 'number' || tier.discount_percent < 0) errors.push(`plans[${i}].discount_percent باید عدد نامنفی باشد.`)
+    })
+  }
+  if (!Array.isArray(merged.faq?.items)) errors.push('faq.items باید آرایه باشد.')
+  if (errors.length) return { ok: false, errors }
+  // strip _meta before saving
+  const cleaned = { ...merged }
+  delete (cleaned as Record<string, unknown>)._meta
+  return { ok: true, errors: [], content: cleaned as Content }
+}
+
+app.get('/api/admin/backup/export', async (c) => {
+  if (!(await isAdmin(c.env, c.req.raw))) return c.json({ error: 'ابتدا وارد شوید.' }, 401)
+  const content = await readContent(c.env)
+  const payload = {
+    _meta: {
+      schema_version: '1.0',
+      project: 'pandai-landing',
+      exported_at: new Date().toISOString(),
+      sections: Object.keys(content),
+    },
+    ...content,
+  }
+  return c.json(payload, 200, {
+    'content-disposition': `attachment; filename="pandai-landing-backup-${new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16)}.json"`,
+    'content-type': 'application/json; charset=utf-8',
+  })
+})
+
+app.post('/api/admin/backup/validate', bodyLimit({ maxSize: MAX_BACKUP_BYTES, onError: (c) => c.json({ error: 'حجم فایل بیش از ۲ مگابایت است.' }, 413) }), async (c) => {
+  if (!(await isAdmin(c.env, c.req.raw))) return c.json({ error: 'ابتدا وارد شوید.' }, 401)
+  const body = await c.req.json().catch(() => null)
+  const result = validateBackupContent(body)
+  if (!result.ok) return c.json({ success: false, errors: result.errors }, 400)
+  const current = await readContent(c.env)
+  const diff = {
+    faq: { before: current.faq.items.length, after: result.content!.faq.items.length },
+    tiers: { before: current.pricing.tiers.length, after: result.content!.pricing.tiers.length },
+    comparisonRows: { before: current.comparison.rows.length, after: result.content!.comparison.rows.length },
+  }
+  return c.json({ success: true, valid: true, diff, preview: { sections: Object.keys(result.content!) } })
+})
+
+app.post('/api/admin/backup/restore', bodyLimit({ maxSize: MAX_BACKUP_BYTES, onError: (c) => c.json({ error: 'حجم فایل بیش از ۲ مگابایت است.' }, 413) }), async (c) => {
+  if (!(await isAdmin(c.env, c.req.raw))) return c.json({ error: 'ابتدا وارد شوید.' }, 401)
+  const body = await c.req.json().catch(() => null)
+  const result = validateBackupContent(body)
+  if (!result.ok || !result.content) return c.json({ success: false, errors: result.errors }, 400)
+  // auto snapshot
+  const current = await readContent(c.env)
+  const snapshots = await readSnapshots(c.env)
+  snapshots.push({ id: crypto.randomUUID(), label: 'auto-pre-restore', createdAt: new Date().toISOString(), content: current })
+  await writeSnapshots(c.env, snapshots)
+  await kvPutText(c.env, CONTENT_KEY, JSON.stringify(result.content))
+  return c.json({ success: true, data: result.content })
+})
+
+app.get('/api/admin/backup/snapshots', async (c) => {
+  if (!(await isAdmin(c.env, c.req.raw))) return c.json({ error: 'ابتدا وارد شوید.' }, 401)
+  const snapshots = await readSnapshots(c.env)
+  return c.json({ success: true, data: snapshots.map((s) => ({ id: s.id, label: s.label, createdAt: s.createdAt })) })
+})
+
+app.get('/api/admin/backup/snapshots/:id', async (c) => {
+  if (!(await isAdmin(c.env, c.req.raw))) return c.json({ error: 'ابتدا وارد شوید.' }, 401)
+  const id = c.req.param('id')
+  const snapshots = await readSnapshots(c.env)
+  const snap = snapshots.find((s) => s.id === id)
+  if (!snap) return c.json({ error: 'اسنپ‌شات پیدا نشد.' }, 404)
+  return c.json({ success: true, data: snap })
+})
+
+app.post('/api/admin/backup/rollback', smallBody, async (c) => {
+  if (!(await isAdmin(c.env, c.req.raw))) return c.json({ error: 'ابتدا وارد شوید.' }, 401)
+  const body = await c.req.json<{ id?: unknown }>().catch(() => null)
+  const id = typeof body?.id === 'string' ? body.id : ''
+  if (!id) return c.json({ error: 'شناسهٔ اسنپ‌شات الزامی است.' }, 400)
+  const snapshots = await readSnapshots(c.env)
+  const snap = snapshots.find((s) => s.id === id)
+  if (!snap) return c.json({ error: 'اسنپ‌شات پیدا نشد.' }, 404)
+  await kvPutText(c.env, CONTENT_KEY, JSON.stringify(snap.content))
+  return c.json({ success: true, data: snap.content })
+})
+
 // ---------- Admin image upload ----------
 app.post(
   '/api/admin/upload',
@@ -278,7 +425,7 @@ app.get('/sitemap.xml', async (c) => {
 app.get('/llms.txt', async (c) => {
   const content = await readContent(c.env)
   return new Response(buildLlmsTxt(content, new URL(c.req.url).origin), {
-    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' },
+    headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'public, max-age=300' },
   })
 })
 
@@ -301,7 +448,8 @@ app.all('*', async (c) => {
     !url.pathname.startsWith('/api')
   ) {
     const content = await readContent(c.env)
-    const html = injectHead(await response.text(), content, url.origin)
+    let html = injectHead(await response.text(), content, url.origin)
+    html = html.replace('<div id="root"></div>', `<div id="root">${buildBodyContent(content)}</div>`)
     return new Response(html, {
       status: 200,
       headers: {

@@ -23,17 +23,39 @@ function rial(toman: number): string {
   return String(Math.round(Number(toman || 0) * 10))
 }
 
+export function siteUrlOf(c: Content, origin = ''): string {
+  return origin || c.seo.siteUrl || c.seo.canonical || c.appUrl
+}
+
 export function buildJsonLd(c: Content, origin = ''): Record<string, unknown> {
-  const base = origin || c.seo.canonical || c.appUrl
+  const base = siteUrlOf(c, origin)
+  const sameAs = (c.seo.organization.sameAs || []).filter((u) => /^https:\/\//i.test(String(u).trim()))
+  const orgLogoUrl = c.seo.organization.logoRaster
+    ? absoluteUrl(c.seo.organization.logoRaster, base)
+    : absoluteUrl(c.seo.organization.logo || '/favicon.svg', base)
+  const orgLogo = c.seo.organization.logoRaster
+    ? { '@type': 'ImageObject', url: orgLogoUrl, width: 512, height: 512 }
+    : orgLogoUrl
   const organizations = {
     '@type': 'Organization',
     '@id': `${base.replace(/\/$/, '')}/#organization`,
     name: c.seo.organization.name || c.brand.name,
     url: c.seo.organization.url || base,
-    logo: absoluteUrl(c.seo.organization.logo || '/favicon.svg', base),
+    logo: orgLogo,
     ...(c.seo.organization.email ? { email: c.seo.organization.email } : {}),
     ...(c.seo.organization.phone ? { telephone: c.seo.organization.phone } : {}),
-    ...(c.seo.organization.sameAs?.length ? { sameAs: c.seo.organization.sameAs } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+    ...(c.seo.organization.email || c.seo.organization.phone
+      ? {
+          contactPoint: {
+            '@type': 'ContactPoint',
+            ...(c.seo.organization.email ? { email: c.seo.organization.email } : {}),
+            ...(c.seo.organization.phone ? { telephone: c.seo.organization.phone } : {}),
+            contactType: 'customer support',
+            availableLanguage: 'fa',
+          },
+        }
+      : {}),
   }
 
   const website = {
@@ -47,11 +69,11 @@ export function buildJsonLd(c: Content, origin = ''): Record<string, unknown> {
   }
 
   const offers = c.pricing.tiers
-    .filter((tier) => tier.monthly > 0)
+    .filter((tier) => tier.enabled !== false)
     .map((tier) => ({
       '@type': 'Offer',
-      name: tier.months && tier.months > 1 ? `${tier.name} (${tier.months} ماه)` : tier.name,
-      price: rial(tier.monthly),
+      name: tier.duration_months && tier.duration_months > 1 ? `${tier.name} (${tier.duration_months} ماه)` : tier.name,
+      price: rial(tier.is_free ? 0 : tier.price_irr),
       priceCurrency: 'IRR',
       category: 'subscription',
       url: c.appUrl,
@@ -65,11 +87,11 @@ export function buildJsonLd(c: Content, origin = ''): Record<string, unknown> {
     alternateName: 'Pandai',
     applicationCategory: 'EducationalApplication',
     applicationSubCategory: 'Teacher productivity',
-    operatingSystem: 'Web, Android, iOS (PWA)',
+    operatingSystem: c.seo.operatingSystem || 'Web, Android, iOS (PWA), Eitaa Mini App',
     url: c.appUrl,
     description: c.seo.description,
     inLanguage: 'fa-IR',
-    featureList: c.features.items.map((item) => item.title),
+    featureList: (c.seo.featureList && c.seo.featureList.length ? c.seo.featureList : c.features.items.map((item) => item.title)),
     publisher: { '@id': organizations['@id'] },
     offers: offers.length
       ? offers
@@ -93,7 +115,7 @@ export function buildJsonLd(c: Content, origin = ''): Record<string, unknown> {
 }
 
 export function buildHeadTags(c: Content, origin = ''): string {
-  const base = origin || c.seo.canonical || c.appUrl
+  const base = siteUrlOf(c, origin)
   const ogImage = c.seo.ogImage?.src ? absoluteUrl(c.seo.ogImage.src, base) : ''
   const tags: string[] = [
     `<title>${escapeHtml(c.seo.title)}</title>`,
@@ -143,11 +165,12 @@ export function injectHead(html: string, c: Content, origin = ''): string {
 }
 
 export function buildRobotsTxt(c: Content, origin = ''): string {
-  const base = (origin || c.seo.canonical || c.appUrl).replace(/\/$/, '')
+  const base = siteUrlOf(c, origin).replace(/\/$/, '')
   return [
     'User-agent: *',
     'Allow: /',
     'Disallow: /admin',
+    'Disallow: /api/admin',
     '',
     '# AI crawlers are welcome to read and cite this site',
     'User-agent: GPTBot',
@@ -178,7 +201,7 @@ export function buildRobotsTxt(c: Content, origin = ''): string {
 }
 
 export function buildSitemapXml(c: Content, origin = ''): string {
-  const base = (origin || c.seo.canonical || c.appUrl).replace(/\/$/, '')
+  const base = siteUrlOf(c, origin).replace(/\/$/, '')
   const today = new Date().toISOString().slice(0, 10)
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -196,50 +219,72 @@ export function buildSitemapXml(c: Content, origin = ''): string {
 
 /** llms.txt (https://llmstxt.org): a concise Markdown brief for AI agents. */
 export function buildLlmsTxt(c: Content, origin = ''): string {
-  const base = (origin || c.seo.canonical || c.appUrl).replace(/\/$/, '')
+  const base = siteUrlOf(c, origin).replace(/\/$/, '')
   const lines: string[] = []
-  lines.push(`# ${c.brand.name}`)
+  lines.push('# پندای (Pandai)')
   lines.push('')
   lines.push(`> ${c.seo.llms.summary || c.seo.description}`)
   lines.push('')
   lines.push(`زبان: فارسی (fa-IR) · وب‌سایت: ${base} · ورود به محصول: ${c.appUrl}`)
   lines.push('')
-  lines.push('## مخاطب')
+  lines.push('## مخاطبان هدف')
   lines.push(c.seo.llms.audience)
+  lines.push('')
+  lines.push('## پلتفرم‌ها و دسترسی (وب و مینی‌اپ ایتا)')
+  lines.push(`- وب‌سایت: ${base}`)
+  lines.push(`- ورود به محصول: ${c.appUrl}`)
   lines.push('')
   lines.push('## ابزارهای محصول')
   for (const tool of c.hero.mock.tools) lines.push(`- ${tool.label}`)
   lines.push('')
-  lines.push('## امکانات')
+  lines.push('## قابلیت‌ها و ۷ ابزار تخصصی')
   for (const item of c.features.items) lines.push(`- **${item.title}:** ${item.description}`)
   lines.push('')
-  lines.push('## پلن‌ها و قیمت‌ها (تومان)')
-  for (const tier of c.pricing.tiers) {
-    const price = tier.monthly === 0 ? 'رایگان' : `${tier.monthly.toLocaleString('fa-IR')} تومان${tier.months && tier.months > 1 ? ` برای ${tier.months} ماه` : ' در ماه'}`
-    lines.push(`- **${tier.name}:** ${price}. ${tier.features.join('، ')}`)
+  lines.push('## پلن‌ها و سیستم اعتبار')
+  for (const tier of c.pricing.tiers.filter((t) => t.enabled !== false)) {
+    const price = tier.is_free || tier.price_irr === 0 ? 'رایگان' : `${tier.price_irr.toLocaleString('fa-IR')} تومان${tier.duration_months && tier.duration_months > 1 ? ` برای ${tier.duration_months} ماه` : ' در ماه'}`
+    lines.push(`- **${tier.name}:** ${price} · ${tier.credits} اعتبار. ${tier.features.join('، ')}`)
   }
   lines.push('')
   lines.push(c.pricing.creditNote)
   lines.push('')
   if (c.seo.llms.notes) {
-    lines.push('## نکته‌ها')
+    lines.push('## شفافیت، پرداخت و حریم خصوصی')
     lines.push(c.seo.llms.notes)
     lines.push('')
   }
-  lines.push('## پرسش‌های پرتکرار')
+  lines.push('## پرسش‌های پرتکرار کلیدی')
   for (const item of c.faq.items) {
     lines.push(`### ${item.q}`)
     lines.push(item.a)
     lines.push('')
   }
-  lines.push('## پیوندها')
+  lines.push('## لینک‌های رسمی')
   lines.push(`- صفحه اصلی: ${base}/`)
+  for (const url of (c.seo.organization.sameAs || []).filter((u) => /^https:\/\//i.test(String(u).trim()))) lines.push(`- ${url}`)
   lines.push(`- ورود و ساخت حساب: ${c.appUrl}`)
   lines.push(`- شرایط استفاده: ${c.appUrl}/terms`)
   lines.push(`- حریم خصوصی: ${c.appUrl}/privacy`)
   lines.push(`- بازگشت وجه: ${c.appUrl}/refund`)
   lines.push('')
   return lines.join('\n')
+}
+
+export function buildBodyContent(c: Content): string {
+  const h1 = escapeHtml([...c.hero.title, c.hero.highlight].join(' '))
+  const tableRows = c.comparison.rows
+    .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`)
+    .join('')
+  const tableHead = `<tr>${c.comparison.columns.map((col) => `<th>${escapeHtml(col)}</th>`).join('')}</tr>`
+  const faq = c.faq.items.map((item) => `<details><summary>${escapeHtml(item.q)}</summary><p>${escapeHtml(item.a)}</p></details>`).join('')
+  return [
+    `<main>`,
+    `<h1>${h1}</h1>`,
+    `<p>${escapeHtml(c.hero.description)}</p>`,
+    `<section><h2>${escapeHtml(c.comparison.title)}</h2><table><thead>${tableHead}</thead><tbody>${tableRows}</tbody></table></section>`,
+    `<section><h2>${escapeHtml(c.faq.title)}</h2>${faq}</section>`,
+    `</main>`,
+  ].join('')
 }
 
 export interface SeoCheck {
@@ -273,6 +318,7 @@ export function seoChecks(c: Content): SeoCheck[] {
     { label: 'حداقل سه پرسش پرتکرار', ok: c.faq.items.length >= 3, hint: `${c.faq.items.length} پرسش` },
     { label: 'خلاصه llms.txt نوشته شده', ok: c.seo.llms.summary.trim().length > 40, hint: 'برای موتورهای هوش مصنوعی' },
     { label: 'نشانی و لوگوی سازمان تنظیم شده', ok: !!c.seo.organization.url && !!c.seo.organization.logo, hint: c.seo.organization.name },
+    { label: 'لوگوی رستر سازمان (PNG/WebP) تنظیم شده', ok: !!c.seo.organization.logoRaster, hint: c.seo.organization.logoRaster || 'برای JSON-LD Organization.logo' },
   ]
 }
 

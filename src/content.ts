@@ -78,6 +78,13 @@ export interface Content {
     tabs: { key: string; title: string; description: string; image: string; imageAlt: string }[]
   }
   metrics: { value: number; decimals?: number; suffix?: string; label: string }[]
+  comparison: {
+    eyebrow: string
+    title: string
+    description: string
+    columns: string[]
+    rows: string[][]
+  }
   objections: {
     eyebrow: string
     title: string
@@ -93,15 +100,19 @@ export interface Content {
     freeNote: string
     creditNote: string
     tiers: {
+      slug: string
       name: string
-      monthly: number
-      months?: number
-      credits?: number
-      discount?: number
-      badge?: string
+      duration_months: number
+      credits: number
+      credits_label: string
+      price_irr: number
+      discount_percent: number
+      is_free: boolean
+      is_featured: boolean
+      badge_text: string
       description: string
       cta: string
-      popular?: boolean
+      enabled: boolean
       features: string[]
     }[]
   }
@@ -120,6 +131,7 @@ export interface Content {
       steps: SectionStyle
       showcase: SectionStyle
       objections: SectionStyle
+      comparison: SectionStyle
       pricing: SectionStyle
       faq: SectionStyle
       cta: SectionStyle
@@ -127,14 +139,17 @@ export interface Content {
   }
   seo: {
     siteName: string
+    siteUrl: string
     title: string
+    featureList: string[]
+    operatingSystem: string
     description: string
     keywords: string
     canonical: string
     robots: string
     ogImage: MediaImage
     locale: string
-    organization: { name: string; url: string; logo: string; email: string; phone: string; sameAs: string[] }
+    organization: { name: string; url: string; logo: string; logoRaster: string; email: string; phone: string; sameAs: string[] }
     llms: { summary: string; audience: string; notes: string }
   }
 }
@@ -153,7 +168,7 @@ export const defaultContent: Content = {
     cta: { label: 'شروع رایگان', href: 'https://app.pandai.ir' },
   },
   hero: {
-    badge: '۸۰ اعتبار رایگان در هر ماه',
+    badge: '۲۰ اعتبار رایگان در هر ماه',
     title: ['از آزمون و طرح درس تا جزوه و ارائه،', 'یک‌جا با دستیار هوشمند پندای'],
     highlight: 'پندای',
     description:
@@ -295,9 +310,22 @@ export const defaultContent: Content = {
   metrics: [
     { value: 7, label: 'ابزار تخصصی آموزشی' },
     { value: 12, label: 'پایه، از اول تا دوازدهم' },
-    { value: 80, label: 'اعتبار رایگان در هر ماه' },
+    { value: 20, label: 'اعتبار رایگان در هر ماه' },
     { value: 4, label: 'نوع سؤال در آزمون‌ساز' },
   ],
+  comparison: {
+    eyebrow: 'مقایسه',
+    title: 'تفاوت پندای با چت‌بات‌های عمومی',
+    description: 'پندای یک فضای کاری آموزشی است، نه یک چت خالی.',
+    columns: ['قابلیت', 'پندای', 'چت‌بات عمومی'],
+    rows: [
+      ['هفت ابزار تخصصی آموزشی', 'دارد', 'ندارد'],
+      ['آپلود مستقیم فایل منبع بدون OCR', 'دارد', 'محدود'],
+      ['خروجی آماده چاپ Word و PDF', 'دارد', 'ندارد'],
+      ['مدیریت کلاس‌ها', 'دارد', 'ندارد'],
+      ['مینی‌اپ ایتا', 'دارد', 'ندارد'],
+    ],
+  },
   objections: {
     eyebrow: 'چرا پندای؟',
     title: 'پاسخ به پرسش‌هایی که پیش از شروع پرسیده می‌شود',
@@ -339,49 +367,68 @@ export const defaultContent: Content = {
     creditNote: 'اعتبار اضافه هم جداگانه قابل خرید است. پرداخت از درگاه بانکی زیبال انجام می‌شود و کد تخفیف پشتیبانی می‌شود.',
     tiers: [
       {
+        slug: 'free',
         name: 'رایگان',
-        monthly: 0,
-        months: 0,
-        credits: 80,
-        discount: 0,
-        badge: '',
+        duration_months: 0,
+        credits: 20,
+        credits_label: 'معادل تقریبی ۲۰ خروجی',
+        price_irr: 0,
+        discount_percent: 0,
+        is_free: true,
+        is_featured: false,
+        badge_text: '',
         description: 'برای آشنایی با پندای و امتحان ابزارها.',
         cta: 'شروع رایگان',
-        features: ['۸۰ اعتبار در هر ماه', 'چت آموزشی و هفت ابزار', '۵۰ فایل تا ۵ مگابایت', 'خروجی Word و PDF', '۱ فایل در هر پیام'],
+        enabled: true,
+        features: ['۲۰ اعتبار در هر ماه', 'چت آموزشی و هفت ابزار', 'خروجی Word و PDF'],
       },
       {
-        name: 'ماهانه',
-        monthly: 99000,
-        months: 1,
-        credits: 400,
-        discount: 0,
-        badge: '',
+        slug: 'monthly',
+        name: 'یک‌ماهه',
+        duration_months: 1,
+        credits: 200,
+        credits_label: 'معادل تقریبی ۲۰۰ خروجی',
+        price_irr: 99000,
+        discount_percent: 0,
+        is_free: false,
+        is_featured: false,
+        badge_text: '',
         description: 'برای معلمانی که هفته‌ای چند خروجی آماده می‌کنند.',
-        cta: 'خرید ماهانه',
-        features: ['۴۰۰ اعتبار', 'همه هفت ابزار با ویزارد', 'مدل‌های قوی‌تر هوش مصنوعی', '۱۰۰ فایل تا ۸ مگابایت', '۳ فایل در هر پیام', 'اصلاح خروجی با چت و نسخه‌بندی'],
+        cta: 'خرید یک‌ماهه',
+        enabled: true,
+        features: ['۲۰۰ اعتبار', 'همه هفت ابزار با ویزارد', 'مدل‌های قوی‌تر هوش مصنوعی', 'خروجی Word و PDF'],
       },
       {
-        name: '۶ ماهه',
-        monthly: 415800,
-        months: 6,
-        credits: 2400,
-        discount: 30,
-        badge: '',
+        slug: 'semiannual',
+        name: 'شش‌ماهه',
+        duration_months: 6,
+        credits: 1400,
+        credits_label: 'معادل تقریبی ۱٬۴۰۰ خروجی',
+        price_irr: 415800,
+        discount_percent: 30,
+        is_free: false,
+        is_featured: false,
+        badge_text: '',
         description: 'شش ماه استفاده با ۳۰٪ تخفیف.',
-        cta: 'خرید ۶ ماهه',
-        features: ['۲٬۴۰۰ اعتبار', 'همه امکانات ماهانه', '۳۰٪ تخفیف', 'مناسب استفاده بلندمدت'],
+        cta: 'خرید شش‌ماهه',
+        enabled: true,
+        features: ['۱٬۴۰۰ اعتبار', 'همه امکانات یک‌ماهه', '۳۰٪ تخفیف', 'مناسب استفاده بلندمدت'],
       },
       {
+        slug: 'annual',
         name: 'یک‌ساله',
-        monthly: 712800,
-        months: 12,
-        credits: 4800,
-        discount: 40,
-        badge: 'به‌صرفه‌ترین',
+        duration_months: 12,
+        credits: 2500,
+        credits_label: 'معادل تقریبی ۲٬۵۰۰ خروجی',
+        price_irr: 712800,
+        discount_percent: 40,
+        is_free: false,
+        is_featured: true,
+        badge_text: 'به‌صرفه‌ترین',
         description: 'یک سال استفاده با ۴۰٪ تخفیف.',
         cta: 'خرید یک‌ساله',
-        popular: true,
-        features: ['۴٬۸۰۰ اعتبار', 'همه امکانات ماهانه', '۴۰٪ تخفیف', 'به‌صرفه‌ترین گزینه'],
+        enabled: true,
+        features: ['۲٬۵۰۰ اعتبار', 'همه امکانات یک‌ماهه', '۴۰٪ تخفیف', 'به‌صرفه‌ترین گزینه'],
       },
     ],
   },
@@ -486,6 +533,7 @@ export const defaultContent: Content = {
       steps: { headingLevel: 'h2', headingSize: 40, bodySize: 16 },
       showcase: { headingLevel: 'h2', headingSize: 40, bodySize: 15 },
       objections: { headingLevel: 'h2', headingSize: 40, bodySize: 15 },
+      comparison: { headingLevel: 'h2', headingSize: 40, bodySize: 17 },
       pricing: { headingLevel: 'h2', headingSize: 40, bodySize: 17 },
       faq: { headingLevel: 'h2', headingSize: 38, bodySize: 15 },
       cta: { headingLevel: 'h2', headingSize: 42, bodySize: 17 },
@@ -493,19 +541,30 @@ export const defaultContent: Content = {
   },
   seo: {
     siteName: 'پندای',
+    siteUrl: 'https://pandai.ir',
     title: 'پندای | دستیار هوشمند معلمان و مدرسان',
+    featureList: [
+      'هفت ابزار تخصصی: آزمون‌ساز، طرح درس روزانه، جزوه‌ساز، ارائه‌ساز، تکلیف‌ساز، فعالیت کلاسی و تعدیل محتوا',
+      'آپلود مستقیم فایل منبع (PDF، Word، PowerPoint، Excel، متن و تصویر) بدون نیاز به OCR',
+      'خروجی آماده چاپ Word و PDF',
+      'چت هوشمند آموزشی',
+      'مدیریت کلاس‌ها',
+      'مینی‌اپ یکپارچه ایتا',
+    ],
+    operatingSystem: 'Web, Android, iOS (PWA), Eitaa Mini App',
     description:
       'پندای، دستیار هوشمند معلمان و مدرسان؛ برای تولید محتوا، طراحی آموزشی و افزایش بهره‌وری. آزمون‌ساز، طرح درس روزانه، ارائه درس، جزوه‌ساز، تکلیف‌ساز، فعالیت کلاسی و تعدیل محتوا با خروجی Word و PDF و ۸۰ اعتبار رایگان ماهانه.',
     keywords:
       'پندای، دستیار هوشمند معلمان، هوش مصنوعی برای معلمان، آزمون‌ساز، طرح درس روزانه، جزوه‌ساز، تکلیف‌ساز، فعالیت کلاسی، تعدیل محتوا، تولید محتوای آموزشی، معلمان ایران، خروجی Word و PDF',
-    canonical: 'https://app.pandai.ir/',
+    canonical: 'https://pandai.ir/',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1',
     ogImage: { src: '/og-image.png', alt: 'پندای؛ دستیار هوشمند معلمان و مدرسان' },
     locale: 'fa_IR',
     organization: {
       name: 'پندای',
-      url: 'https://app.pandai.ir',
-      logo: 'https://app.pandai.ir/icon.svg',
+      url: 'https://pandai.ir',
+      logo: 'https://pandai.ir/icon.svg',
+      logoRaster: '',
       email: '',
       phone: '',
       sameAs: [],
@@ -515,7 +574,7 @@ export const defaultContent: Content = {
         'پندای یک دستیار هوش مصنوعی و فضای کاری برای معلمان و مدرسان ایرانی است: چت آموزشی، هفت ابزار تخصصی (آزمون‌ساز، طرح درس روزانه، ارائه درس، جزوه‌ساز، تکلیف‌ساز، فعالیت کلاسی و تعدیل محتوا)، کلاس‌های همیشه در دسترس، کتاب‌خانه فایل و خروجی Word و PDF.',
       audience: 'معلمان و مدرسان مدارس ایران، پایه ۱ تا ۱۲، رشته‌های ریاضی، علوم تجربی و علوم انسانی',
       notes:
-        'پلن رایگان ماهانه ۸۰ اعتبار دارد؛ پلاس ۹۹٬۰۰۰ تومان و ۴۰۰ اعتبار در ماه؛ حرفه‌ای ۲۴۹٬۰۰۰ تومان و ۱٬۲۰۰ اعتبار در ماه. پرداخت ماهانه یا سالانه (۲ ماه هدیه) از درگاه زیبال و به‌علاوه ۱۰٪ مالیات بر ارزش افزوده است. ورود با شماره موبایل و کد یک‌بارمصرف پیامکی (sms.ir) انجام می‌شود.',
+        'ورود با شماره موبایل و کد یک‌بارمصرف پیامکی انجام می‌شود.',
     },
   },
 }

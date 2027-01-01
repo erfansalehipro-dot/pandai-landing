@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 
+import { Comparison } from './sections/Comparison'
 import { Cta } from './sections/Cta'
 import { Faq } from './sections/Faq'
 import { Features } from './sections/Features'
@@ -37,6 +38,7 @@ export function App() {
         <Showcase />
         <Metrics />
         <Objections />
+        <Comparison />
         <Pricing />
         <Faq />
         <Cta />

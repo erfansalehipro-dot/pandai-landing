@@ -20,6 +20,7 @@ type TabKey =
   | 'cta'
   | 'navFooter'
   | 'brand'
+  | 'backup'
 
 interface TabDef {
   key: TabKey
@@ -31,6 +32,7 @@ interface TabDef {
 const TABS: TabDef[] = [
   { key: 'seo', label: 'سئو و هوش مصنوعی', group: 'کلی' },
   { key: 'brand', label: 'برند و نشانی محصول', group: 'کلی' },
+  { key: 'backup', label: 'پشتیبان‌گیری و بازیابی', group: 'کلی' },
   { key: 'hero', label: 'هیرو (بالای صفحه)', group: 'بخش‌های صفحه', styleKey: 'hero' },
   { key: 'mock', label: 'ماکت صفحه خانه', group: 'بخش‌های صفحه' },
   { key: 'logos', label: 'نوار ابزارها و پایه‌ها', group: 'بخش‌های صفحه', styleKey: 'logos' },
@@ -65,8 +67,10 @@ function sliceOf(content: Content, key: TabKey): unknown {
       return { nav: content.nav, footer: content.footer }
     case 'brand':
       return { appUrl: content.appUrl, brand: content.brand }
+    case 'backup':
+      return null
     default:
-      return content[key]
+      return content[key as keyof Content]
   }
 }
 
@@ -85,6 +89,8 @@ function updateSlice(content: Content, key: TabKey, value: unknown): Content {
       return { ...content, nav: v.nav as Content['nav'], footer: v.footer as Content['footer'] }
     case 'brand':
       return { ...content, appUrl: String(v.appUrl ?? ''), brand: v.brand as Content['brand'] }
+    case 'backup':
+      return content
     default:
       return { ...content, [key]: value } as Content
   }
@@ -223,6 +229,216 @@ function SeoPanel({
           {jsonLd}
         </pre>
       </details>
+    </div>
+  )
+}
+
+function BackupPanel({ notify, onRestored }: { notify: (text: string, kind?: 'ok' | 'error') => void; onRestored: () => void }) {
+  const [tab, setTab] = useState<'file' | 'paste'>('file')
+  const [paste, setPaste] = useState('')
+  const [validated, setValidated] = useState<unknown>(null)
+  const [errors, setErrors] = useState<string[]>([])
+  const [diff, setDiff] = useState<any>(null)
+  const [validating, setValidating] = useState(false)
+  const [restoring, setRestoring] = useState(false)
+  const [snapshots, setSnapshots] = useState<{ id: string; label: string; createdAt: string }[]>([])
+
+  const loadSnapshots = useCallback(async () => {
+    const res = await fetch('/api/admin/backup/snapshots')
+    if (!res.ok) return
+    const body = (await res.json()) as { data?: { id: string; label: string; createdAt: string }[] }
+    setSnapshots(body.data ?? [])
+  }, [])
+
+  useEffect(() => {
+    void loadSnapshots()
+  }, [loadSnapshots])
+
+  async function validatePayload(payload: unknown) {
+    setValidating(true)
+    setErrors([])
+    setDiff(null)
+    setValidated(null)
+    try {
+      const res = await fetch('/api/admin/backup/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const body = (await res.json()) as { success?: boolean; errors?: string[]; diff?: any }
+      if (!res.ok || !body.success) {
+        setErrors(body.errors ?? ['اعتبارسنجی ناموفق بود.'])
+        return
+      }
+      setValidated(payload)
+      setDiff(body.diff ?? null)
+      notify('فایل پشتیبان معتبر است. می‌توانید اعمال کنید.')
+    } catch {
+      setErrors(['ارتباط با سرور برقرار نشد.'])
+    } finally {
+      setValidating(false)
+    }
+  }
+
+  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    const text = await file.text()
+    try {
+      const parsed = JSON.parse(text)
+      await validatePayload(parsed)
+    } catch {
+      setErrors(['فایل JSON معتبر نیست.'])
+    }
+  }
+
+  async function handlePasteValidate() {
+    try {
+      const parsed = JSON.parse(paste)
+      await validatePayload(parsed)
+    } catch {
+      setErrors(['متن JSON معتبر نیست.'])
+    }
+  }
+
+  async function restore() {
+    if (!validated) return
+    setRestoring(true)
+    try {
+      const res = await fetch('/api/admin/backup/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validated),
+      })
+      const body = (await res.json()) as { success?: boolean; errors?: string[] }
+      if (!res.ok || !body.success) {
+        setErrors(body.errors ?? ['اعمال ناموفق بود.'])
+        return
+      }
+      notify('پشتیبان با موفقیت اعمال شد.')
+      setValidated(null)
+      setDiff(null)
+      setPaste('')
+      await loadSnapshots()
+      onRestored()
+    } catch {
+      setErrors(['ارتباط با سرور برقرار نشد.'])
+    } finally {
+      setRestoring(false)
+    }
+  }
+
+  async function exportBackup() {
+    const res = await fetch('/api/admin/backup/export')
+    if (!res.ok) {
+      notify('دریافت پشتیبان ناموفق بود.', 'error')
+      return
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    const disp = res.headers.get('content-disposition') || ''
+    const match = disp.match(/filename="([^"]+)"/)
+    link.download = match ? match[1] : 'pandai-landing-backup.json'
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function rollback(id: string) {
+    if (!window.confirm('به این نسخه برگردانده شود؟')) return
+    const res = await fetch('/api/admin/backup/rollback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    })
+    if (!res.ok) {
+      notify('بازگشت ناموفق بود.', 'error')
+      return
+    }
+    notify('به نسخه انتخاب‌شده بازگشت.')
+    await loadSnapshots()
+    onRestored()
+  }
+
+  async function downloadSnapshot(id: string) {
+    const res = await fetch(`/api/admin/backup/snapshots/${id}`)
+    if (!res.ok) return
+    const body = (await res.json()) as { data?: { content: unknown } }
+    const blob = new Blob([JSON.stringify(body.data?.content ?? {}, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `pandai-landing-snapshot-${id}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="rounded-card border border-line bg-surface p-5 shadow-glow">
+        <h3 className="text-[15px] font-bold">پشتیبان‌گیری و بازیابی</h3>
+        <p className="mt-1 text-[12px] leading-[1.9] text-muted">از کل محتوای لندینگ بک‌آپ بگیرید، ویرایش کنید و با یک کلیک اعمال کنید.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={exportBackup} className="rounded-[10px] bg-surface-2 px-3 py-2 text-[12.5px] font-medium text-accent hover:bg-raised">
+            دریافت پشتیبان (JSON)
+          </button>
+        </div>
+      </section>
+
+      <section className="rounded-card border border-line bg-surface p-5 shadow-glow">
+        <div className="flex gap-2 border-b border-line pb-3">
+          <button type="button" onClick={() => setTab('file')} className={`rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium ${tab === 'file' ? 'bg-surface-2 text-accent' : 'text-muted'}`}>آپلود فایل</button>
+          <button type="button" onClick={() => setTab('paste')} className={`rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium ${tab === 'paste' ? 'bg-surface-2 text-accent' : 'text-muted'}`}>جای‌گذاری JSON</button>
+        </div>
+        <div className="mt-4">
+          {tab === 'file' ? (
+            <input type="file" accept="application/json" onChange={handleFile} />
+          ) : (
+            <div className="flex flex-col gap-2">
+              <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2 text-[12.5px]" />
+              <button type="button" onClick={handlePasteValidate} disabled={validating} className="self-start rounded-[10px] bg-surface-2 px-3 py-2 text-[12.5px] font-medium text-accent hover:bg-raised disabled:opacity-50">
+                {validating ? 'در حال بررسی…' : 'بررسی'}
+              </button>
+            </div>
+          )}
+        </div>
+        {errors.length > 0 && (
+          <ul className="mt-3 list-disc pr-5 text-[12px] text-red-600">
+            {errors.map((e, i) => <li key={i}>{e}</li>)}
+          </ul>
+        )}
+        {diff && (
+          <div className="mt-3 rounded-[12px] border border-line bg-surface-2/40 p-3 text-[12px]">
+            <p className="font-medium">خلاصه تغییرات:</p>
+            <p>FAQ: {diff.faq.before} → {diff.faq.after}</p>
+            <p>پلن‌ها: {diff.tiers.before} → {diff.tiers.after}</p>
+            <p>ردیف‌های مقایسه: {diff.comparisonRows.before} → {diff.comparisonRows.after}</p>
+          </div>
+        )}
+        {validated && (
+          <button type="button" onClick={restore} disabled={restoring} className="mt-3 rounded-[10px] bg-accent px-4 py-2 text-[12.5px] font-medium text-white hover:bg-accent-dark disabled:opacity-50">
+            {restoring ? 'در حال اعمال…' : 'اعمال بک‌آپ روی سایت'}
+          </button>
+        )}
+      </section>
+
+      <section className="rounded-card border border-line bg-surface p-5 shadow-glow">
+        <h3 className="text-[14px] font-bold">اسنپ‌شات‌های اخیر</h3>
+        <ul className="mt-3 flex flex-col gap-2">
+          {snapshots.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-surface-2/40 px-3 py-2 text-[12px]">
+              <span>{s.label} — {new Date(s.createdAt).toLocaleString('fa-IR')}</span>
+              <span className="flex gap-2">
+                <button type="button" onClick={() => rollback(s.id)} className="text-accent hover:underline">بازگشت</button>
+                <button type="button" onClick={() => downloadSnapshot(s.id)} className="text-muted hover:underline">دانلود JSON</button>
+              </span>
+            </li>
+          ))}
+          {snapshots.length === 0 && <li className="text-[12px] text-faint">اسنپ‌شاتی وجود ندارد.</li>}
+        </ul>
+      </section>
     </div>
   )
 }
@@ -485,6 +701,8 @@ export function AdminApp() {
 
           {active === 'seo' ? (
             <SeoPanel content={content} onChange={edit} onUpload={upload} />
+          ) : active === 'backup' ? (
+            <BackupPanel notify={notify} onRestored={loadContent} />
           ) : (
             <>
               {activeTab.styleKey && style && (
